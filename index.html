@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Benedizioni Settebagni</title>
+<style>
+/* ===== RESET & BASE ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f0ede8;min-height:100vh;overflow-x:hidden}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+button{font-family:inherit;cursor:pointer}
+
+/* ===== SCREEN SELEZIONE MODALITÀ ===== */
+#s-mode{background:linear-gradient(160deg,#1a3a2a 0%,#2d5a40 60%,#3d6b50 100%);align-items:center;justify-content:center;padding:2rem}
+.mode-wrap{width:100%;max-width:480px}
+.mode-logo{text-align:center;margin-bottom:2.5rem;color:white}
+.mode-logo .cross{font-size:3rem;display:block;margin-bottom:.5rem;opacity:.9}
+.mode-logo h1{font-size:22px;font-weight:700;letter-spacing:.02em}
+.mode-logo p{font-size:13px;opacity:.6;margin-top:4px}
+.mode-cards{display:flex;flex-direction:column;gap:14px}
+.mode-card{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:16px;padding:20px;text-align:left;color:white;transition:background .2s,transform .15s}
+.mode-card:hover,.mode-card:active{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+.mode-card .mc-icon{font-size:2rem;margin-bottom:10px;display:block}
+.mode-card h2{font-size:17px;font-weight:700;margin-bottom:4px}
+.mode-card p{font-size:12px;opacity:.65;line-height:1.5}
+.mode-divider{text-align:center;color:rgba(255,255,255,.3);font-size:12px;margin:4px 0}
+
+/* ===== API KEY SCREEN ===== */
+.apikey-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+.apikey-card{background:white;border-radius:16px;padding:2rem;width:100%;max-width:400px;border:1.5px solid #ddd}
+.apikey-card h2{font-size:18px;font-weight:700;color:#1a3a2a;margin-bottom:6px}
+.apikey-card p{font-size:13px;color:#888;margin-bottom:1.2rem;line-height:1.5}
+.inp{width:100%;padding:11px 13px;border:1.5px solid #eee;border-radius:10px;font-size:14px;font-family:inherit;color:#333;margin-bottom:10px;background:white}
+.inp:focus{outline:none;border-color:#4a7c59;background:white}
+.btn-go{width:100%;padding:13px;background:#1a3a2a;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600}
+.btn-go:active{opacity:.85}
+.btn-back-mode{margin-top:12px;width:100%;padding:11px;background:transparent;color:#888;border:1.5px solid #ddd;border-radius:10px;font-size:14px}
+
+/* ===== COMMON HEADERS ===== */
+.sel-header{background:#1a3a2a;color:white;padding:1.2rem 1rem 1rem;text-align:center;flex-shrink:0}
+.sel-header .cross{font-size:1.8rem;display:block;margin-bottom:4px}
+.sel-header h1{font-size:16px;font-weight:600;opacity:.9}
+.sel-body{padding:1rem;flex:1;overflow-y:auto}
+.section-label{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin:1rem 0 .5rem}
+.back-bar{background:#1a3a2a;padding:12px 16px;display:flex;align-items:center;gap:10px;color:white;flex-shrink:0}
+.back-btn{background:rgba(255,255,255,.15);border:none;color:white;padding:6px 12px;border-radius:8px;font-size:13px}
+
+/* ===== GIORNI ===== */
+.day-btn{width:100%;padding:14px 16px;background:white;border:1.5px solid #ddd;border-radius:12px;margin-bottom:8px;text-align:left;display:flex;align-items:center;justify-content:space-between}
+.day-btn.today{border-color:#4a7c59;background:#f0f7f0}
+.day-badge{font-size:11px;background:#e8f5e9;color:#2e7d32;padding:2px 8px;border-radius:10px}
+
+/* ===== SACERDOTI ===== */
+.sacard{background:white;border-radius:14px;margin-bottom:10px;overflow:hidden;border:1.5px solid #eee}
+.sacard-header{padding:14px 16px;display:flex;align-items:center;gap:12px}
+.sa-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sa-info{flex:1}
+.sa-nome{font-size:15px;font-weight:600;color:#1a1a1a}
+.sa-sub{font-size:12px;color:#888;margin-top:2px}
+.sa-stats{display:flex;gap:6px;padding:0 16px 12px}
+.sa-stat{flex:1;background:#f8f8f8;border-radius:8px;padding:6px 8px;text-align:center}
+.sa-stat-n{font-size:16px;font-weight:700}
+.sa-stat-l{font-size:10px;color:#888;margin-top:1px}
+
+/* ===== TURNO ===== */
+.turno-header{padding:14px 16px;color:white;flex-shrink:0}
+.turno-header h2{font-size:16px;font-weight:700}
+.prog-wrap{background:rgba(255,255,255,.2);border-radius:6px;height:6px;margin-top:10px;overflow:hidden}
+.prog-inner{height:100%;background:white;border-radius:6px;transition:width .4s}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;opacity:.85;margin-top:4px}
+.tabs3{display:flex;background:rgba(0,0,0,.15);margin:10px 0 0;border-radius:8px;padding:2px}
+.tab3{flex:1;padding:6px;font-size:12px;font-weight:500;border:none;background:transparent;color:rgba(255,255,255,.7);border-radius:6px}
+.tab3.active{background:white;color:#1a3a2a}
+.turno-body{flex:1;overflow-y:auto;padding:0 12px 140px}
+
+/* ===== EDIFICIO CARD ===== */
+.via-group{margin-bottom:14px}
+.via-label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.05em;padding:8px 4px 4px}
+.edificio-card{background:white;border-radius:12px;margin-bottom:8px;overflow:hidden;border:2px solid #eee;transition:border-color .3s}
+.edificio-card.completo{border-color:#4a7c59}
+.edificio-card.parziale{border-color:#e0a020}
+.ed-header{padding:11px 13px;display:flex;align-items:center;gap:10px}
+.ed-num{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.ed-info{flex:1;min-width:0}
+.ed-civico{font-size:13px;font-weight:600;color:#1a1a1a}
+.ed-sub{font-size:11px;color:#aaa;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;white-space:nowrap;flex-shrink:0}
+.badge-completo{background:#e8f5e9;color:#2e7d32}
+.badge-parziale{background:#fff8e1;color:#f57f17}
+.badge-da{background:#e8f0fe;color:#1565c0}
+.ed-panel{display:none;padding:0 13px 13px;border-top:1px solid #f5f5f5}
+.ed-panel.open{display:block}
+.ed-prog{display:flex;gap:2px;height:5px;border-radius:3px;overflow:hidden;margin:8px 0 10px}
+.ed-prog-seg{height:100%;transition:flex .3s}
+.ed-totale{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f9f9f9;border-radius:8px;margin-bottom:10px;font-size:12px;color:#666}
+.contatori-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.contatore{border-radius:10px;padding:10px 8px;text-align:center;border:1.5px solid transparent}
+.cont-vis{background:#e8f5e9;border-color:#a5d6a7}
+.cont-ass{background:#fff8e1;border-color:#ffe082}
+.cont-non{background:#f5f5f5;border-color:#e0e0e0}
+.cont-rich{background:#fce4ec;border-color:#f48fb1}
+.cont-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.cont-vis .cont-label{color:#2e7d32}
+.cont-ass .cont-label{color:#f57f17}
+.cont-non .cont-label{color:#757575}
+.cont-rich .cont-label{color:#c2185b}
+.cont-ctrl{display:flex;align-items:center;justify-content:center;gap:6px}
+.cont-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(0,0,0,.1);background:white;font-size:16px;display:flex;align-items:center;justify-content:center;font-weight:700;line-height:1}
+.cont-val{font-size:20px;font-weight:700;min-width:24px;text-align:center}
+.cont-vis .cont-val{color:#2e7d32}
+.cont-ass .cont-val{color:#f57f17}
+.cont-non .cont-val{color:#757575}
+.cont-rich .cont-val{color:#c2185b}
+.note-area{width:100%;border:1.5px solid #eee;border-radius:10px;padding:9px 11px;font-size:13px;resize:none;font-family:inherit;color:#333;background:#fafafa}
+.note-area:focus{outline:none;border-color:#4a7c59;background:white}
+.seg-btn{width:100%;padding:8px;border:1.5px dashed #ddd;border-radius:8px;background:transparent;font-size:12px;color:#aaa;margin-top:6px}
+.salva-btn{width:100%;padding:11px;border:none;border-radius:10px;color:white;font-size:14px;font-weight:600;margin-top:8px}
+.rich-list{margin:6px 0 8px;border:1px solid #fce4ec;border-radius:8px;overflow:hidden}
+.rich-item{padding:6px 10px;font-size:12px;background:#fff8fb;border-bottom:1px solid #fce4ec;display:flex;justify-content:space-between;align-items:center}
+.rich-item:last-child{border-bottom:none}
+.rich-nome{font-weight:600;color:#c2185b}
+.rich-tel{color:#888;font-size:11px}
+.rich-del{background:none;border:none;color:#ccc;font-size:14px;padding:0 4px}
+
+/* ===== MAPPA BANNER ===== */
+.mappa-banner{position:fixed;bottom:0;left:0;right:0;z-index:50;padding:10px 12px;background:white;border-top:1px solid #eee;display:none}
+.mappa-banner.active{display:block}
+.mappa-btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;color:white}
+
+/* ===== MAPPA SCREEN ===== */
+#s-mappa{position:fixed;inset:0;z-index:200;flex-direction:column}
+#map-container{flex:1;position:relative}
+#gmap{width:100%;height:100%}
+.map-topbar{background:#1a3a2a;padding:12px 16px;display:flex;align-items:center;gap:10px;color:white;flex-shrink:0;flex-wrap:wrap}
+.map-topbar h2{font-size:15px;font-weight:600;flex:1}
+.map-legend{position:absolute;bottom:16px;left:12px;background:white;border-radius:10px;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:10;font-size:11px}
+.leg-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.leg-row:last-child{margin:0}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ===== ASSENTI TAB ===== */
+.assenti-card{background:white;border-radius:10px;margin-bottom:8px;padding:11px 13px;border:1.5px solid #eee}
+.mini-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.mini-badge{font-size:10px;padding:2px 7px;border-radius:8px;font-weight:500}
+.mb-ass{background:#fff8e1;color:#f57f17}
+.mb-rich{background:#fce4ec;color:#c2185b}
+.rich-detail{font-size:11px;color:#c2185b;margin-top:3px}
+
+/* ===== FAB ===== */
+.fab{position:fixed;bottom:80px;right:16px;width:52px;height:52px;border-radius:50%;border:none;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.25);display:none;align-items:center;justify-content:center;z-index:100;color:white}
+.fab.active{display:flex}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:140px;left:50%;transform:translateX(-50%);background:#1a3a2a;color:white;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;z-index:500;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* ===== MODALS ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:none;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:20px 20px 0 0;padding:20px 16px 32px;width:100%;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.modal .sub{font-size:12px;color:#888;margin-bottom:16px}
+.inp-group{margin-bottom:12px}
+.inp-label{font-size:12px;font-weight:600;color:#555;margin-bottom:4px;display:block}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+.modal-cancel{flex:1;padding:12px;border:1.5px solid #ddd;border-radius:10px;background:white;font-size:14px}
+.modal-send{flex:2;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:600;color:white}
+.seg-tipo-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.seg-tipo-btn{padding:10px;border:1.5px solid #eee;border-radius:10px;font-size:12px;font-weight:500;background:white;text-align:center}
+.seg-tipo-btn.sel{background:#e8f0fe;border-color:#1565c0;color:#1565c0}
+
+/* ===== BACK OFFICE ===== */
+.bo-header{background:#1a3a2a;color:white;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.bo-header h1{font-size:16px;font-weight:700;flex:1}
+.bo-header .cross{font-size:1.4rem}
+.bo-tabs{display:flex;background:#162e22;overflow-x:auto;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.1)}
+.bo-tab{flex:none;padding:10px 16px;font-size:12px;font-weight:600;border:none;background:transparent;color:rgba(255,255,255,.5);white-space:nowrap}
+.bo-tab.active{color:white;border-bottom:2px solid #7ecf97}
+.bo-content{flex:1;overflow-y:auto;padding:1rem}
+.bo-card{background:white;border-radius:12px;padding:14px;margin-bottom:12px;border:1.5px solid #eee}
+.bo-card h3{font-size:14px;font-weight:700;color:#1a3a2a;margin-bottom:10px}
+.bo-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.bo-stat{background:#f5f5f5;border-radius:8px;padding:8px;text-align:center}
+.bo-stat-n{font-size:18px;font-weight:700;color:#1a3a2a}
+.bo-stat-l{font-size:10px;color:#888;margin-top:2px}
+
+/* Via toggle grid */
+.via-toggle-grid{display:flex;flex-direction:column;gap:4px}
+.via-row{background:#f9f9f9;border-radius:8px;padding:8px 10px;border:1px solid #eee}
+.via-row-header{display:flex;align-items:center;gap:8px}
+.via-row-label{flex:1;font-size:13px;font-weight:600;color:#1a3a2a}
+.via-row-count{font-size:11px;color:#888}
+.via-toggle{width:36px;height:20px;border-radius:10px;border:none;position:relative;transition:background .2s;flex-shrink:0}
+.via-toggle.on{background:#4a7c59}
+.via-toggle.off{background:#ddd}
+.via-toggle::after{content:'';position:absolute;top:3px;width:14px;height:14px;border-radius:50%;background:white;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.via-toggle.on::after{left:19px}
+.via-toggle.off::after{left:3px}
+
+/* Turno builder */
+.tb-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.tb-label{font-size:13px;font-weight:600;color:#555;min-width:90px}
+.tb-inp{flex:1;padding:8px 10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit}
+.tb-inp:focus{outline:none;border-color:#4a7c59}
+.btn-primary{padding:11px 20px;background:#1a3a2a;color:white;border:none;border-radius:10px;font-size:14px;font-weight:600;width:100%;margin-top:8px}
+.btn-secondary{padding:9px 16px;background:#f5f5f5;color:#333;border:1px solid #ddd;border-radius:8px;font-size:13px;font-weight:500}
+
+/* Turno preview */
+.turno-preview{margin-top:14px}
+.tp-sacerdote{background:white;border-radius:10px;border:2px solid #eee;margin-bottom:10px;overflow:hidden}
+.tp-header{padding:10px 12px;display:flex;align-items:center;gap:8px}
+.tp-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.tp-nome{font-size:14px;font-weight:700;flex:1}
+.tp-stats{font-size:12px;color:#888}
+.tp-body{border-top:1px solid #eee;padding:8px 12px;max-height:180px;overflow-y:auto}
+.tp-item{font-size:12px;padding:3px 0;display:flex;justify-content:space-between;border-bottom:.5px solid #f5f5f5}
+.tp-item:last-child{border:none}
+.tp-via{color:#888;font-size:11px}
+.tp-interni{font-weight:600;font-size:11px}
+
+/* Segnalazioni */
+.seg-card{background:white;border-radius:10px;padding:12px;margin-bottom:8px;border:1.5px solid #eee}
+.seg-card.nuovo{border-color:#e0a020}
+.seg-type{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#e0a020;margin-bottom:4px}
+.seg-loc{font-size:13px;font-weight:600;color:#1a3a2a;margin-bottom:3px}
+.seg-txt{font-size:12px;color:#666}
+.seg-actions{display:flex;gap:6px;margin-top:8px}
+.seg-btn-ok{flex:1;padding:7px;border:none;border-radius:7px;font-size:12px;font-weight:600;background:#e8f5e9;color:#2e7d32}
+.seg-btn-no{flex:1;padding:7px;border:none;border-radius:7px;font-size:12px;font-weight:600;background:#f5f5f5;color:#666}
+
+/* ===== RESPONSIVO PC (back office) ===== */
+@media(min-width:700px){
+  .bo-content{padding:1.5rem;max-width:900px;margin:0 auto}
+  .bo-tab{padding:10px 20px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== S0: SELEZIONE MODALITÀ ========== -->
+<div class="screen active" id="s-mode">
+  <div class="mode-wrap">
+    <div class="mode-logo">
+      <span class="cross">✝</span>
+      <h1>Benedizioni Settebagni</h1>
+      <p>Parrocchia di Settebagni — Roma</p>
+    </div>
+    <div class="mode-cards">
+      <button class="mode-card" onclick="goMode('campo')">
+        <span class="mc-icon">📱</span>
+        <h2>Modalità Campo</h2>
+        <p>Per i sacerdoti durante il giro delle benedizioni. Inserisci avanzamento, note e richiami in tempo reale.</p>
+      </button>
+      <div class="mode-divider">— oppure —</div>
+      <button class="mode-card" onclick="goMode('bo')">
+        <span class="mc-icon">🖥</span>
+        <h2>Back Office</h2>
+        <p>Per la segreteria. Crea campagne, pianifica turni, assegna sacerdoti e monitora l'avanzamento.</p>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== S-APIKEY: INSERIMENTO CHIAVE ========== -->
+<div class="screen" id="s-apikey">
+  <div class="sel-header"><span class="cross">✝</span><h1>Benedizioni Settebagni</h1></div>
+  <div class="apikey-body">
+    <div class="apikey-card">
+      <h2>🔑 Chiave API Google Maps</h2>
+      <p>Inserisci la tua chiave per abilitare la mappa. Viene usata solo in questa pagina e mai trasmessa altrove.</p>
+      <input class="inp" id="inp-apikey" type="password" placeholder="AIzaSy...">
+      <button class="btn-go" onclick="inizializza()">Entra →</button>
+      <button class="btn-back-mode" onclick="goScreen('s-mode')">← Torna alla selezione</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== S1: GIORNI ========== -->
+<div class="screen" id="s-giorni">
+  <div class="sel-header"><span class="cross">✝</span><h1>Benedizioni Settebagni</h1></div>
+  <div class="sel-body">
+    <div class="section-label">Seleziona la giornata</div>
+    <div id="giorni-list"></div>
+    <div style="margin-top:16px">
+      <button class="btn-secondary" style="width:100%" onclick="goScreen('s-mode')">← Cambia modalità</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== S2: SACERDOTI ========== -->
+<div class="screen" id="s-sacerdoti">
+  <div class="back-bar">
+    <button class="back-btn" onclick="goScreen('s-giorni')">← Indietro</button>
+    <div><h2 id="s2-title" style="font-size:15px;font-weight:600"></h2><div style="font-size:12px;opacity:.7">Seleziona il tuo nome</div></div>
+  </div>
+  <div class="sel-body" id="sacerdoti-list"></div>
+</div>
+
+<!-- ========== S3: TURNO (CAMPO) ========== -->
+<div class="screen" id="s-turno">
+  <div class="turno-header" id="turno-header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="back-btn" onclick="goScreen('s-sacerdoti');renderSacerdoti()" style="padding:5px 10px;font-size:12px">←</button>
+      <div><h2 id="turno-nome"></h2><div style="font-size:12px;opacity:.8;margin-top:1px" id="turno-data"></div></div>
+    </div>
+    <div class="prog-wrap"><div class="prog-inner" id="prog-bar" style="width:0%"></div></div>
+    <div class="prog-label"><span id="prog-txt"></span><span id="prog-pct"></span></div>
+    <div class="tabs3">
+      <button class="tab3 active" onclick="switchTab('percorso',this)">Percorso</button>
+      <button class="tab3" onclick="switchTab('assenti',this)">Assenti/Rich.</button>
+      <button class="tab3" onclick="switchTab('note',this)">Note</button>
+    </div>
+  </div>
+  <div class="turno-body" id="tab-percorso" style="display:flex;flex-direction:column"></div>
+  <div class="turno-body" id="tab-assenti" style="display:none;flex-direction:column"></div>
+  <div class="turno-body" id="tab-note" style="display:none;flex-direction:column;padding:12px">
+    <div style="font-size:13px;color:#888;margin-bottom:8px">Note generali sul turno</div>
+    <textarea class="note-area" rows="5" placeholder="Note generali..."></textarea>
+  </div>
+  <div class="mappa-banner active" id="mappa-banner">
+    <button class="mappa-btn" id="mappa-btn" onclick="apriMappa()">🗺 Vedi percorso su mappa</button>
+  </div>
+</div>
+
+<!-- ========== S4: MAPPA ========== -->
+<div class="screen" id="s-mappa" style="display:none">
+  <div class="map-topbar">
+    <button class="back-btn" onclick="chiudiMappa()">← Percorso</button>
+    <h2 id="map-title">Mappa turno</h2>
+    <div style="display:flex;gap:6px">
+      <button class="back-btn" onclick="filtraStato('tutti')" id="fil-tutti" style="opacity:1">Tutti</button>
+      <button class="back-btn" onclick="filtraStato('da_vis')" id="fil-da" style="opacity:.5">🔵</button>
+      <button class="back-btn" onclick="filtraStato('vis')" id="fil-vis" style="opacity:.5">🟢</button>
+      <button class="back-btn" onclick="filtraStato('par')" id="fil-par" style="opacity:.5">🟠</button>
+    </div>
+  </div>
+  <div id="map-container">
+    <div id="gmap"></div>
+    <div class="map-legend">
+      <div class="leg-row"><div class="leg-dot" style="background:#1565c0"></div> Da visitare</div>
+      <div class="leg-row"><div class="leg-dot" style="background:#4a7c59"></div> Completo</div>
+      <div class="leg-row"><div class="leg-dot" style="background:#e0a020"></div> In corso</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== S-BO: BACK OFFICE ========== -->
+<div class="screen" id="s-bo">
+  <div class="bo-header">
+    <span class="cross">✝</span>
+    <h1>Back Office — Settebagni</h1>
+    <button class="back-btn" onclick="goScreen('s-mode')" style="font-size:12px">Esci</button>
+  </div>
+  <div class="bo-tabs">
+    <button class="bo-tab active" onclick="boTab('panoramica',this)">📊 Panoramica</button>
+    <button class="bo-tab" onclick="boTab('campagna',this)">⚙️ Campagna</button>
+    <button class="bo-tab" onclick="boTab('turni',this)">📋 Turni</button>
+    <button class="bo-tab" onclick="boTab('segnalazioni',this)">⚑ Segnalazioni</button>
+  </div>
+  <div class="bo-content" id="bo-content"></div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openSeg(null)">⚑</button>
+<div class="toast" id="toast"></div>
+
+<!-- Modal: da richiamare -->
+<div class="modal-overlay" id="modal-rich">
+  <div class="modal">
+    <h3>📞 Da richiamare</h3>
+    <div class="sub" id="rich-sub"></div>
+    <div class="inp-group"><label class="inp-label">Nome e Cognome</label><input class="inp" id="rich-nome" type="text" placeholder="Es. Mario Rossi"></div>
+    <div class="inp-group"><label class="inp-label">Numero di telefono</label><input class="inp" id="rich-tel" type="tel" placeholder="Es. 06 1234567"></div>
+    <div class="inp-group"><label class="inp-label">Motivazione / note</label><textarea class="note-area" id="rich-note" rows="3" placeholder="Es. signora anziana, preferisce la mattina..."></textarea></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="annullaRich()">Annulla</button>
+      <button class="modal-send" id="rich-send" onclick="confermaRich()" style="background:#c2185b">Aggiungi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: segnalazione -->
+<div class="modal-overlay" id="modal-seg">
+  <div class="modal">
+    <h3>⚑ Segnalazione</h3>
+    <div class="sub" id="seg-lbl">Segnalazione generale</div>
+    <div class="seg-tipo-btns">
+      <button class="seg-tipo-btn" onclick="selTipo(this,'Indirizzo errato')">📍 Indirizzo errato</button>
+      <button class="seg-tipo-btn" onclick="selTipo(this,'Pal./Scala errata')">🏢 Pal./Scala errata</button>
+      <button class="seg-tipo-btn" onclick="selTipo(this,'N° interni errato')">🔢 N° interni errato</button>
+      <button class="seg-tipo-btn" onclick="selTipo(this,'Altro')">💬 Altro</button>
+    </div>
+    <textarea class="note-area" id="seg-testo" rows="3" placeholder="Descrivi il problema..."></textarea>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeSeg()">Annulla</button>
+      <button class="modal-send" onclick="inviaSeg()" style="background:#1a3a2a">Invia</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: nuovo turno BO -->
+<div class="modal-overlay" id="modal-bo-turno">
+  <div class="modal">
+    <h3>📋 Nuovo turno</h3>
+    <div class="sub">Configura la giornata e i sacerdoti</div>
+    <div class="inp-group">
+      <label class="inp-label">Data</label>
+      <input class="inp" id="bo-data" type="date">
+    </div>
+    <div id="bo-sacerdoti-rows">
+      <div class="tb-row"><span class="tb-label">Sacerdote 1</span><input class="tb-inp bo-sa-nome" placeholder="Es. Don Mario"></div>
+      <div class="tb-row"><span class="tb-label">Sacerdote 2</span><input class="tb-inp bo-sa-nome" placeholder="Es. Don Paolo"></div>
+    </div>
+    <button class="btn-secondary" onclick="aggiungiSacerdoteRow()" style="margin-top:4px;width:100%">+ Aggiungi sacerdote</button>
+    <div class="inp-group" style="margin-top:12px">
+      <label class="inp-label">Max interni per turno (0 = nessun limite)</label>
+      <input class="inp" id="bo-max-int" type="number" value="0" min="0">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="document.getElementById('modal-bo-turno').classList.remove('open')">Annulla</button>
+      <button class="modal-send" onclick="generaTurno()" style="background:#1a3a2a">Genera suddivisione →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== DATI CSV ==========
+const CSV_DATA = [{"via":"Via Salaria","civico":"1373","interni":43,"scala":"","lat":42.0012356,"lng":12.5165106},{"via":"Via Salaria","civico":"1381","interni":6,"scala":"","lat":42.0014959,"lng":12.5180545},{"via":"Via Salaria","civico":"1383","interni":24,"scala":"","lat":42.0019069,"lng":12.5176397},{"via":"Via Salaria","civico":"1368","interni":9,"scala":"Scala A","lat":42.000419,"lng":12.5190036},{"via":"Via Salaria","civico":"1368","interni":9,"scala":"Scala B","lat":42.000419,"lng":12.5190036},{"via":"Via Salaria","civico":"1378","interni":11,"scala":"","lat":42.0010273,"lng":12.5190029},{"via":"Via Salaria","civico":"1387","interni":16,"scala":"Scala A","lat":42.00339,"lng":12.5180229},{"via":"Via Salaria","civico":"1387","interni":16,"scala":"Scala B","lat":42.00339,"lng":12.5180229},{"via":"Via Salaria","civico":"1388","interni":12,"scala":"Scala A","lat":42.0024004,"lng":12.5191323},{"via":"Via Salaria","civico":"1388","interni":16,"scala":"Scala B","lat":42.0024004,"lng":12.5191323},{"via":"Via Salaria","civico":"1388","interni":12,"scala":"Scala C","lat":42.0024004,"lng":12.5191323},{"via":"Via Salaria","civico":"1396","interni":4,"scala":"","lat":42.0027059,"lng":12.5183817},{"via":"Via Salaria","civico":"1398","interni":1,"scala":"","lat":42.0029181,"lng":12.5184044},{"via":"Via Salaria","civico":"1399","interni":12,"scala":"Pal. A","lat":42.0048225,"lng":12.5176952},{"via":"Via Salaria","civico":"1399","interni":12,"scala":"Pal. B","lat":42.0048225,"lng":12.5176952},{"via":"Via Salaria","civico":"1399a","interni":5,"scala":"","lat":42.0041963,"lng":12.5177392},{"via":"Via Salaria","civico":"1399f","interni":2,"scala":"","lat":42.0048225,"lng":12.5176952},{"via":"Via Salaria","civico":"1399h","interni":3,"scala":"","lat":42.0048225,"lng":12.5176952},{"via":"Via Salaria","civico":"1401","interni":1,"scala":"","lat":42.0049498,"lng":12.5179453},{"via":"Via Salaria","civico":"1405","interni":22,"scala":"","lat":42.0052136,"lng":12.5179815},{"via":"Via Salaria","civico":"1407","interni":22,"scala":"","lat":42.0054111,"lng":12.5178482},{"via":"Via Salaria","civico":"1410","interni":10,"scala":"","lat":42.0041354,"lng":12.5187626},{"via":"Via Salaria","civico":"1413","interni":2,"scala":"","lat":42.0055111,"lng":12.5178243},{"via":"Via Salaria","civico":"1418a","interni":10,"scala":"","lat":42.0043734,"lng":12.5191113},{"via":"Via Salaria","civico":"1418b","interni":10,"scala":"","lat":42.004385,"lng":12.5191087},{"via":"Via Salaria","civico":"1418f","interni":14,"scala":"","lat":42.0043734,"lng":12.5191113},{"via":"Via Salaria","civico":"1421","interni":2,"scala":"","lat":42.0072372,"lng":12.5185925},{"via":"Via Salaria","civico":"1422c","interni":10,"scala":"Pal. A","lat":42.0051049,"lng":12.5188289},{"via":"Via Salaria","civico":"1422c","interni":14,"scala":"Pal. E","lat":42.0051049,"lng":12.5188289},{"via":"Via Salaria","civico":"1422m","interni":14,"scala":"","lat":42.0050543,"lng":12.5192229},{"via":"Via Salaria","civico":"1424","interni":12,"scala":"Pal. A Scala A","lat":42.0055139,"lng":12.5182808},{"via":"Via Salaria","civico":"1424","interni":12,"scala":"Pal. A Scala B","lat":42.0055139,"lng":12.5182808},{"via":"Via Salaria","civico":"1424","interni":12,"scala":"Pal. B Scala A","lat":42.0055139,"lng":12.5182808},{"via":"Via Salaria","civico":"1424","interni":12,"scala":"Pal. B Scala B","lat":42.0055139,"lng":12.5182808},{"via":"Via Salaria","civico":"1425","interni":4,"scala":"","lat":42.0073567,"lng":12.5187572},{"via":"Via Salaria","civico":"1428","interni":24,"scala":"","lat":42.00609,"lng":12.5188479},{"via":"Via Salaria","civico":"1436","interni":12,"scala":"","lat":42.0068954,"lng":12.5190299},{"via":"Via Salaria","civico":"1441","interni":8,"scala":"","lat":42.0075538,"lng":12.5187934},{"via":"Via Salaria","civico":"1446","interni":2,"scala":"","lat":42.0073197,"lng":12.5192196},{"via":"Via Salaria","civico":"1451","interni":2,"scala":"","lat":42.007804,"lng":12.518664},{"via":"Via Salaria","civico":"1454","interni":1,"scala":"","lat":42.0075057,"lng":12.5190474},{"via":"Via Salaria","civico":"1455","interni":7,"scala":"","lat":42.0076252,"lng":12.5191471},{"via":"Via Salaria","civico":"1462","interni":1,"scala":"","lat":42.0078826,"lng":12.5192507},{"via":"Via Salaria","civico":"1465","interni":14,"scala":"","lat":42.0086871,"lng":12.5190173},{"via":"Via Salaria","civico":"1470","interni":4,"scala":"Ing. A","lat":42.0084615,"lng":12.5194035},{"via":"Via Salaria","civico":"1470","interni":1,"scala":"Ing. B","lat":42.0084615,"lng":12.5194035},{"via":"Via Salaria","civico":"1490","interni":1,"scala":"Ing. A","lat":42.0085389,"lng":12.5193531},{"via":"Via Salaria","civico":"1490","interni":1,"scala":"Ing. B","lat":42.0085389,"lng":12.5193531},{"via":"Via Salaria","civico":"1491","interni":1,"scala":"","lat":42.0088603,"lng":12.5192309},{"via":"Via Salaria","civico":"1492","interni":1,"scala":"","lat":42.0090819,"lng":12.5195716},{"via":"Via Salaria","civico":"1492c","interni":1,"scala":"","lat":42.0090819,"lng":12.5195716},{"via":"Via Salaria","civico":"1492d","interni":1,"scala":"","lat":42.0090819,"lng":12.5195716},{"via":"Via Salaria","civico":"1493","interni":2,"scala":"","lat":42.0089794,"lng":12.5193049},{"via":"Via Salaria","civico":"1495","interni":24,"scala":"Pal. A & B","lat":42.0092087,"lng":12.5189066},{"via":"Via Salaria","civico":"1495","interni":14,"scala":"Pal. C","lat":42.0092087,"lng":12.5189066},{"via":"Via Salaria","civico":"1496","interni":1,"scala":"","lat":42.0099018,"lng":12.5200558},{"via":"Via Salaria","civico":"1498","interni":1,"scala":"","lat":42.0099872,"lng":12.5200806},{"via":"Via Salaria","civico":"1499","interni":3,"scala":"","lat":42.0099557,"lng":12.5196551},{"via":"Via Salaria","civico":"1500","interni":1,"scala":"","lat":42.0100764,"lng":12.5200984},{"via":"Via Salaria","civico":"1501","interni":3,"scala":"","lat":42.0102477,"lng":12.5199126},{"via":"Via Salaria","civico":"1505","interni":8,"scala":"","lat":42.0091122,"lng":12.517709},{"via":"Via Salaria","civico":"1523","interni":4,"scala":"","lat":42.0128736,"lng":12.5207233},{"via":"Via Salaria","civico":"1530","interni":1,"scala":"","lat":42.0124812,"lng":12.5212974},{"via":"Via Salaria","civico":"1532","interni":1,"scala":"","lat":42.0127865,"lng":12.5212776},{"via":"Via Piombino","civico":"22a","interni":14,"scala":"Scala A","lat":42.0122023,"lng":12.5198035},{"via":"Via Piombino","civico":"22a","interni":8,"scala":"Scala B","lat":42.0122023,"lng":12.5198035},{"via":"Via Piombino","civico":"22a","interni":8,"scala":"Scala C","lat":42.0122023,"lng":12.5198035},{"via":"Via Piombino","civico":"22a","interni":12,"scala":"Scala D","lat":42.0122023,"lng":12.5198035},{"via":"Via Piombino","civico":"22d","interni":1,"scala":"","lat":42.0122023,"lng":12.5198035},{"via":"Via della Stazione di Settebagni","civico":"2a","interni":1,"scala":"","lat":42.0090849,"lng":12.5196662},{"via":"Via della Stazione di Settebagni","civico":"2b","interni":1,"scala":"","lat":42.0090849,"lng":12.5196662},{"via":"Via della Stazione di Settebagni","civico":"4","interni":1,"scala":"","lat":42.0089511,"lng":12.5196267},{"via":"Via della Stazione di Settebagni","civico":"4a","interni":1,"scala":"","lat":42.0089511,"lng":12.5196267},{"via":"Via della Stazione di Settebagni","civico":"4b","interni":1,"scala":"","lat":42.0089511,"lng":12.5196267},{"via":"Via della Stazione di Settebagni","civico":"6","interni":2,"scala":"","lat":42.0086914,"lng":12.5197138},{"via":"Via della Stazione di Settebagni","civico":"8","interni":1,"scala":"","lat":42.0086843,"lng":12.5196997},{"via":"Via della Stazione di Settebagni","civico":"12","interni":1,"scala":"","lat":42.0085378,"lng":12.5196478},{"via":"Via della Stazione di Settebagni","civico":"12a","interni":1,"scala":"","lat":42.0085378,"lng":12.5196478},{"via":"Via della Stazione di Settebagni","civico":"19","interni":6,"scala":"Pal. A","lat":42.007855,"lng":12.5198888},{"via":"Via della Stazione di Settebagni","civico":"19","interni":6,"scala":"Pal. B","lat":42.007855,"lng":12.5198888},{"via":"Via della Stazione di Settebagni","civico":"21","interni":5,"scala":"","lat":42.0074674,"lng":12.5199797},{"via":"Via Dello Scalo di Settebagni","civico":"7","interni":2,"scala":"","lat":42.0093714,"lng":12.5206899},{"via":"Via Dello Scalo di Settebagni","civico":"9","interni":2,"scala":"","lat":42.0093762,"lng":12.5206091},{"via":"Via Dello Scalo di Settebagni","civico":"11","interni":1,"scala":"","lat":42.0092224,"lng":12.5207404},{"via":"Via Dello Scalo di Settebagni","civico":"13","interni":2,"scala":"","lat":42.0091079,"lng":12.5206683},{"via":"Via Dello Scalo di Settebagni","civico":"13","interni":1,"scala":"A","lat":42.0091079,"lng":12.5206683},{"via":"Via Dello Scalo di Settebagni","civico":"13","interni":1,"scala":"G","lat":42.0091079,"lng":12.5206683},{"via":"Via Dello Scalo di Settebagni","civico":"15","interni":1,"scala":"","lat":42.0087307,"lng":12.5205383},{"via":"Via Dello Scalo di Settebagni","civico":"17","interni":2,"scala":"","lat":42.0086314,"lng":12.5206418},{"via":"Via Dello Scalo di Settebagni","civico":"19","interni":1,"scala":"","lat":42.008527,"lng":12.5206498},{"via":"Via Dello Scalo di Settebagni","civico":"23","interni":1,"scala":"","lat":42.0084714,"lng":12.5206356},{"via":"Via Dello Scalo di Settebagni","civico":"25","interni":1,"scala":"","lat":42.0084158,"lng":12.5206214},{"via":"Via Dello Scalo di Settebagni","civico":"27","interni":2,"scala":"","lat":42.0082498,"lng":12.5206537},{"via":"Via Dello Scalo di Settebagni","civico":"27d","interni":5,"scala":"","lat":42.0082498,"lng":12.5206537},{"via":"Via Dello Scalo di Settebagni","civico":"29","interni":3,"scala":"","lat":42.0080028,"lng":12.520757},{"via":"Via Dello Scalo di Settebagni","civico":"31","interni":4,"scala":"","lat":42.0078514,"lng":12.5206495},{"via":"Via Dello Scalo di Settebagni","civico":"35","interni":3,"scala":"","lat":42.0076441,"lng":12.5207195},{"via":"Via Dello Scalo di Settebagni","civico":"37","interni":6,"scala":"","lat":42.007479,"lng":12.5205745},{"via":"Via Dello Scalo di Settebagni","civico":"39/41","interni":4,"scala":"","lat":42.0072825,"lng":12.520627},{"via":"Via Dello Scalo di Settebagni","civico":"43","interni":6,"scala":"","lat":42.0068459,"lng":12.5205486},{"via":"Via Dello Scalo di Settebagni","civico":"49","interni":4,"scala":"","lat":42.0056527,"lng":12.5204382},{"via":"Via Dello Scalo di Settebagni","civico":"69","interni":4,"scala":"Villa. A","lat":42.0048959,"lng":12.5207603},{"via":"Via Dello Scalo di Settebagni","civico":"69","interni":4,"scala":"Villa. B","lat":42.0048959,"lng":12.5207603},{"via":"Via Dello Scalo di Settebagni","civico":"71","interni":2,"scala":"","lat":42.0042343,"lng":12.5202078},{"via":"Via Dello Scalo di Settebagni","civico":"81","interni":8,"scala":"Pal. A","lat":42.0038927,"lng":12.5204655},{"via":"Via Dello Scalo di Settebagni","civico":"81","interni":3,"scala":"Pal. B","lat":42.0038927,"lng":12.5204655},{"via":"Via S. Antonio di Padova","civico":"9","interni":1,"scala":"","lat":42.0037599,"lng":12.5190518},{"via":"Via S. Antonio di Padova","civico":"11","interni":1,"scala":"","lat":42.0036733,"lng":12.5192425},{"via":"Via S. Antonio di Padova","civico":"15","interni":2,"scala":"","lat":42.0036706,"lng":12.5193241},{"via":"Via S. Antonio di Padova","civico":"25","interni":3,"scala":"","lat":42.0037474,"lng":12.5195515},{"via":"Via S. Antonio di Padova","civico":"24","interni":16,"scala":"Pal. F Scala A","lat":42.0028767,"lng":12.5202648},{"via":"Via S. Antonio di Padova","civico":"24","interni":16,"scala":"Pal. F Scala B","lat":42.0028767,"lng":12.5202648},{"via":"Via S. Antonio di Padova","civico":"24","interni":33,"scala":"Pal. A","lat":42.0028767,"lng":12.5202648},{"via":"Via S. Antonio di Padova","civico":"24","interni":33,"scala":"Pal. B","lat":42.0028767,"lng":12.5202648},{"via":"Via S. Antonio di Padova","civico":"24","interni":33,"scala":"Pal. C","lat":42.0028767,"lng":12.5202648},{"via":"Via S. Antonio di Padova","civico":"24","interni":25,"scala":"Pal. D","lat":42.0028767,"lng":12.5202648},{"via":"Via S. Antonio di Padova","civico":"24","interni":25,"scala":"Pal. E","lat":42.0028767,"lng":12.5202648},{"via":"Via S. Antonio di Padova","civico":"28","interni":4,"scala":"","lat":42.0030628,"lng":12.5208607},{"via":"Via S. Antonio di Padova","civico":"30","interni":4,"scala":"","lat":42.0030431,"lng":12.5212671},{"via":"Via S. Antonio di Padova","civico":"31","interni":3,"scala":"","lat":42.0036602,"lng":12.5204521},{"via":"Via S. Antonio di Padova","civico":"32","interni":4,"scala":"","lat":42.0030051,"lng":12.5214638},{"via":"Via S. Antonio di Padova","civico":"34","interni":4,"scala":"Pal. A Scala A1","lat":42.0027155,"lng":12.5210602},{"via":"Via S. Antonio di Padova","civico":"34","interni":4,"scala":"Pal. A Scala A2","lat":42.0027155,"lng":12.5210602},{"via":"Via S. Antonio di Padova","civico":"34","interni":4,"scala":"Pal. A Scala A3","lat":42.0027155,"lng":12.5210602},{"via":"Via S. Antonio di Padova","civico":"34","interni":16,"scala":"Pal. B","lat":42.0027155,"lng":12.5210602},{"via":"Via S. Antonio di Padova","civico":"35","interni":2,"scala":"","lat":42.003622,"lng":12.5207503},{"via":"Via S. Antonio di Padova","civico":"36","interni":8,"scala":"","lat":42.0025799,"lng":12.5212939},{"via":"Via S. Antonio di Padova","civico":"38","interni":4,"scala":"","lat":42.0034738,"lng":12.5217104},{"via":"Via S. Antonio di Padova","civico":"39","interni":1,"scala":"","lat":42.0036274,"lng":12.5207373},{"via":"Via S. Antonio di Padova","civico":"41","interni":1,"scala":"","lat":42.0038343,"lng":12.5207289},{"via":"Via S. Antonio di Padova","civico":"42","interni":10,"scala":"","lat":42.0035325,"lng":12.522784},{"via":"Via S. Antonio di Padova","civico":"43","interni":1,"scala":"","lat":42.0039128,"lng":12.5207405},{"via":"Via S. Antonio di Padova","civico":"45","interni":2,"scala":"","lat":42.00393,"lng":12.52098},{"via":"Via S. Antonio di Padova","civico":"48","interni":6,"scala":"","lat":42.0034679,"lng":12.5231873},{"via":"Via S. Antonio di Padova","civico":"49a","interni":2,"scala":"","lat":42.0038358,"lng":12.5210099},{"via":"Via S. Antonio di Padova","civico":"49b","interni":2,"scala":"","lat":42.0038358,"lng":12.5210099},{"via":"Via S. Antonio di Padova","civico":"52","interni":6,"scala":"","lat":42.0034818,"lng":12.5234296},{"via":"Via S. Antonio di Padova","civico":"53","interni":1,"scala":"","lat":42.0036036,"lng":12.5217683},{"via":"Via S. Antonio di Padova","civico":"55","interni":17,"scala":"Pal. A","lat":42.0037414,"lng":12.5221647},{"via":"Via S. Antonio di Padova","civico":"55","interni":17,"scala":"Pal. B","lat":42.0037414,"lng":12.5221647},{"via":"Via S. Antonio di Padova","civico":"55","interni":16,"scala":"Pal. C","lat":42.0037414,"lng":12.5221647},{"via":"Via S. Antonio di Padova","civico":"57","interni":1,"scala":"","lat":42.0036985,"lng":12.5229432},{"via":"Via S. Antonio di Padova","civico":"58","interni":4,"scala":"","lat":42.0035387,"lng":12.5236454},{"via":"Via S. Antonio di Padova","civico":"60","interni":1,"scala":"","lat":42.0036078,"lng":12.5238009},{"via":"Via S. Antonio di Padova","civico":"62","interni":6,"scala":"","lat":42.0036201,"lng":12.5238545},{"via":"Via S. Antonio di Padova","civico":"65","interni":12,"scala":"","lat":42.0038526,"lng":12.5236058},{"via":"Via S. Antonio di Padova","civico":"66","interni":3,"scala":"","lat":42.0036754,"lng":12.5240861},{"via":"Via S. Antonio di Padova","civico":"68","interni":3,"scala":"","lat":42.0037055,"lng":12.5241874},{"via":"Via S. Antonio di Padova","civico":"67","interni":8,"scala":"","lat":42.0039017,"lng":12.5240182},{"via":"Via S. Antonio di Padova","civico":"70","interni":3,"scala":"","lat":42.0037778,"lng":12.524345},{"via":"Via S. Antonio di Padova","civico":"72","interni":3,"scala":"","lat":42.0037965,"lng":12.5244084},{"via":"Via S. Antonio di Padova","civico":"73","interni":6,"scala":"","lat":42.0040112,"lng":12.5243102},{"via":"Via S. Antonio di Padova","civico":"74","interni":1,"scala":"","lat":42.0038749,"lng":12.5245059},{"via":"Via S. Antonio di Padova","civico":"75","interni":4,"scala":"","lat":42.0040245,"lng":12.5243756},{"via":"Via S. Antonio di Padova","civico":"76","interni":3,"scala":"","lat":42.0038647,"lng":12.5246501},{"via":"Via S. Antonio di Padova","civico":"77","interni":1,"scala":"A","lat":42.004291,"lng":12.5241181},{"via":"Via S. Antonio di Padova","civico":"77","interni":1,"scala":"B","lat":42.004291,"lng":12.5241181},{"via":"Via S. Antonio di Padova","civico":"79","interni":1,"scala":"A","lat":42.0044129,"lng":12.5244768},{"via":"Via S. Antonio di Padova","civico":"79","interni":1,"scala":"B","lat":42.0044129,"lng":12.5244768},{"via":"Via S. Antonio di Padova","civico":"80","interni":1,"scala":"","lat":42.0039753,"lng":12.5248693},{"via":"Via S. Antonio di Padova","civico":"87","interni":2,"scala":"","lat":42.0041369,"lng":12.52482},{"via":"Via S. Antonio di Padova","civico":"99","interni":16,"scala":"A","lat":42.0045993,"lng":12.5252463},{"via":"Via S. Antonio di Padova","civico":"99","interni":16,"scala":"A1","lat":42.0045993,"lng":12.5252463},{"via":"Via S. Antonio di Padova","civico":"99","interni":16,"scala":"B","lat":42.0045993,"lng":12.5252463},{"via":"Via S. Antonio di Padova","civico":"113","interni":24,"scala":"","lat":42.004864,"lng":12.526353},{"via":"Via S. Antonio di Padova","civico":"119","interni":24,"scala":"","lat":42.0045993,"lng":12.5252463},{"via":"Via S. Antonio di Padova","civico":"127","interni":2,"scala":"","lat":42.0049704,"lng":12.5265484},{"via":"Via S. Antonio di Padova","civico":"128","interni":24,"scala":"","lat":42.0052043,"lng":12.5265485},{"via":"Via S. Antonio di Padova","civico":"130","interni":19,"scala":"","lat":42.0052902,"lng":12.5266627},{"via":"Via S. Antonio di Padova","civico":"134","interni":24,"scala":"","lat":42.0055529,"lng":12.5268872},{"via":"Via del Monte di Casa","civico":"2","interni":3,"scala":"","lat":42.0020882,"lng":12.5199627},{"via":"Via del Monte di Casa","civico":"2","interni":1,"scala":"B","lat":42.0020882,"lng":12.5199627},{"via":"Via Marradi","civico":"3","interni":1,"scala":"","lat":42.0033961,"lng":12.5227183},{"via":"Via Marradi","civico":"5","interni":1,"scala":"","lat":42.0032688,"lng":12.5227734},{"via":"Via Marradi","civico":"6","interni":2,"scala":"","lat":42.0033004,"lng":12.5224841},{"via":"Via Marradi","civico":"10","interni":2,"scala":"","lat":42.0030882,"lng":12.5225967},{"via":"Via Marradi","civico":"11","interni":3,"scala":"","lat":42.0031039,"lng":12.5229286},{"via":"Via S. Quirico D'orcia","civico":"13","interni":2,"scala":"","lat":42.0031622,"lng":12.5236426},{"via":"Via S. Quirico D'orcia","civico":"19","interni":6,"scala":"","lat":42.0032392,"lng":12.5238406},{"via":"Via S. Quirico D'orcia","civico":"23","interni":3,"scala":"","lat":42.003228,"lng":12.5240535},{"via":"Via S. Quirico D'orcia","civico":"25","interni":1,"scala":"","lat":42.0033179,"lng":12.5240771},{"via":"Via S. Quirico D'orcia","civico":"29","interni":2,"scala":"","lat":42.0033131,"lng":12.5242244},{"via":"Via S. Quirico D'orcia","civico":"31","interni":2,"scala":"","lat":42.003331,"lng":12.5242932},{"via":"Via S. Quirico D'orcia","civico":"37","interni":6,"scala":"","lat":42.0034011,"lng":12.5244861},{"via":"Via S. Quirico D'orcia","civico":"39","interni":2,"scala":"","lat":42.0034253,"lng":12.5246989},{"via":"Via S. Quirico D'orcia","civico":"41","interni":4,"scala":"","lat":42.0034485,"lng":12.5247832},{"via":"Via S. Quirico D'orcia","civico":"43","interni":4,"scala":"","lat":42.0035358,"lng":12.5249058},{"via":"Via S. Quirico D'orcia","civico":"45","interni":2,"scala":"","lat":42.0035561,"lng":12.5249804},{"via":"Via S. Quirico D'orcia","civico":"49","interni":6,"scala":"","lat":42.003602,"lng":12.5251377},{"via":"Via S. Quirico D'orcia","civico":"53","interni":3,"scala":"","lat":42.0036367,"lng":12.5254111},{"via":"Salita della Marcigliana","civico":"42","interni":6,"scala":"","lat":42.0109587,"lng":12.5209791},{"via":"Salita della Marcigliana","civico":"44","interni":4,"scala":"","lat":42.0113416,"lng":12.5212446},{"via":"Salita della Marcigliana","civico":"45","interni":1,"scala":"","lat":42.0115595,"lng":12.5210222},{"via":"Salita della Marcigliana","civico":"47","interni":1,"scala":"","lat":42.0120713,"lng":12.5222689},{"via":"Salita della Marcigliana","civico":"48","interni":1,"scala":"","lat":42.0114446,"lng":12.5213494},{"via":"Salita della Marcigliana","civico":"95","interni":10,"scala":"","lat":42.0130443,"lng":12.5245806},{"via":"Via Lorenzana","civico":"2","interni":3,"scala":"","lat":42.0050746,"lng":12.5205777},{"via":"Via Lorenzana","civico":"5","interni":6,"scala":"Pal. A","lat":42.0051869,"lng":12.5205839},{"via":"Via Lorenzana","civico":"5","interni":10,"scala":"Pal. B","lat":42.0051869,"lng":12.5205839},{"via":"Via Lorenzana","civico":"5","interni":9,"scala":"Pal. C","lat":42.0051869,"lng":12.5205839},{"via":"Via Lorenzana","civico":"10","interni":10,"scala":"","lat":42.005269,"lng":12.5205862},{"via":"Via Lorenzana","civico":"15","interni":8,"scala":"","lat":42.0054111,"lng":12.5212907},{"via":"Via Lorenzana","civico":"19","interni":10,"scala":"","lat":42.005579,"lng":12.5212963},{"via":"Via Lorenzana","civico":"20","interni":8,"scala":"","lat":42.0057435,"lng":12.5216733},{"via":"Via Lorenzana","civico":"21","interni":3,"scala":"","lat":42.0056156,"lng":12.5211696},{"via":"Via Poggio a Caiano","civico":"5","interni":30,"scala":"","lat":42.0059893,"lng":12.5228584},{"via":"Via Poggio a Caiano","civico":"10","interni":1,"scala":"","lat":42.0060667,"lng":12.5224487},{"via":"Via Poggio a Caiano","civico":"14","interni":1,"scala":"","lat":42.0061008,"lng":12.5222453},{"via":"Via Poggio a Caiano","civico":"15","interni":8,"scala":"","lat":42.0059873,"lng":12.5228588},{"via":"Via Poggio a Caiano","civico":"16","interni":3,"scala":"","lat":42.0062003,"lng":12.5222848},{"via":"Via Poggio a Caiano","civico":"18","interni":1,"scala":"","lat":42.0062542,"lng":12.5222518},{"via":"Via Poggio a Caiano","civico":"20","interni":2,"scala":"","lat":42.0063644,"lng":12.5222186},{"via":"Via Poggio a Caiano","civico":"21","interni":8,"scala":"","lat":42.0061474,"lng":12.5219624},{"via":"Via Poggio a Caiano","civico":"22","interni":7,"scala":"","lat":42.0064685,"lng":12.5221965},{"via":"Via Poggio a Caiano","civico":"23","interni":10,"scala":"","lat":42.0064682,"lng":12.5217414},{"via":"Via Poggio a Caiano","civico":"25","interni":4,"scala":"","lat":42.0066934,"lng":12.5217569},{"via":"Via Poggio a Caiano","civico":"26","interni":1,"scala":"","lat":42.0066944,"lng":12.5221202},{"via":"Via Poggio a Caiano","civico":"28","interni":11,"scala":"","lat":42.0068562,"lng":12.5220908},{"via":"Via Poggio a Caiano","civico":"29","interni":1,"scala":"","lat":42.0059974,"lng":12.5229331},{"via":"Via Poggio a Caiano","civico":"30","interni":6,"scala":"","lat":42.005998,"lng":12.5229385},{"via":"Via Poggio a Caiano","civico":"31","interni":1,"scala":"","lat":42.0059986,"lng":12.5229439},{"via":"Via Poggio a Caiano","civico":"39","interni":3,"scala":"","lat":42.0060032,"lng":12.5229869},{"via":"Via Cascina","civico":"5","interni":2,"scala":"","lat":42.0064721,"lng":12.523248},{"via":"Via Cascina","civico":"6","interni":6,"scala":"","lat":42.0063114,"lng":12.5234131},{"via":"Via Cascina","civico":"11","interni":5,"scala":"","lat":42.0065778,"lng":12.5233642},{"via":"Via Cascina","civico":"15&21","interni":2,"scala":"","lat":42.0066222,"lng":12.5244247},{"via":"Via Cascina","civico":"19","interni":3,"scala":"","lat":42.0066134,"lng":12.5235773},{"via":"Via Cascina","civico":"20","interni":4,"scala":"","lat":42.0064536,"lng":12.5237695},{"via":"Via Cascina","civico":"21","interni":3,"scala":"","lat":42.0066684,"lng":12.5236016},{"via":"Via Cascina","civico":"21a","interni":4,"scala":"","lat":42.0066684,"lng":12.5236016},{"via":"Via Cascina","civico":"21b","interni":5,"scala":"","lat":42.0069432,"lng":12.5234849},{"via":"Via Cascina","civico":"22","interni":2,"scala":"","lat":42.0064989,"lng":12.5239006},{"via":"Via Cascina","civico":"24","interni":3,"scala":"","lat":42.0064859,"lng":12.5238452},{"via":"Via Cascina","civico":"23","interni":2,"scala":"","lat":42.0067211,"lng":12.5239084},{"via":"Via Cascina","civico":"27","interni":7,"scala":"","lat":42.0067151,"lng":12.5241598},{"via":"Via Cascina","civico":"28","interni":6,"scala":"","lat":42.0065131,"lng":12.524238},{"via":"Via Cascina","civico":"38","interni":6,"scala":"","lat":42.0065131,"lng":12.5242381},{"via":"Via Cascina","civico":"40","interni":1,"scala":"","lat":42.0065304,"lng":12.5245344},{"via":"Via Cascina","civico":"41","interni":1,"scala":"","lat":42.0067613,"lng":12.5244983},{"via":"Via Cascina","civico":"41/1","interni":1,"scala":"","lat":42.006694,"lng":12.524442},{"via":"Via Cascina","civico":"44","interni":1,"scala":"","lat":42.0065684,"lng":12.5249071},{"via":"Via Cascina","civico":"46","interni":1,"scala":"","lat":42.0065831,"lng":12.5249742},{"via":"Via Cascina","civico":"50","interni":2,"scala":"","lat":42.0066578,"lng":12.5251707},{"via":"Via Cascina","civico":"51","interni":2,"scala":"","lat":42.0068884,"lng":12.5252508},{"via":"Via Cascina","civico":"57","interni":2,"scala":"","lat":42.0068877,"lng":12.5255323},{"via":"Via Cascina","civico":"60","interni":6,"scala":"","lat":42.0069338,"lng":12.525979},{"via":"Via Cascina","civico":"61","interni":1,"scala":"","lat":42.0068528,"lng":12.525594},{"via":"Via Capoliveri","civico":"2","interni":6,"scala":"","lat":42.007242,"lng":12.522497},{"via":"Via Capoliveri","civico":"8","interni":10,"scala":"","lat":42.0073626,"lng":12.5228122},{"via":"Via Capoliveri","civico":"9","interni":5,"scala":"","lat":42.007689,"lng":12.522796},{"via":"Via Capoliveri","civico":"11","interni":1,"scala":"","lat":42.0075207,"lng":12.52277},{"via":"Via Capoliveri","civico":"12","interni":3,"scala":"","lat":42.007235,"lng":12.5229508},{"via":"Via Capoliveri","civico":"15","interni":5,"scala":"","lat":42.0074347,"lng":12.5230351},{"via":"Via Capoliveri","civico":"16","interni":2,"scala":"","lat":42.0072478,"lng":12.5230847},{"via":"Via Capoliveri","civico":"22","interni":6,"scala":"","lat":42.0073124,"lng":12.5234134},{"via":"Via Capoliveri","civico":"23","interni":7,"scala":"","lat":42.0074307,"lng":12.5234189},{"via":"Via Capoliveri","civico":"27","interni":6,"scala":"","lat":42.0075964,"lng":12.5237833},{"via":"Via Capoliveri","civico":"28","interni":6,"scala":"","lat":42.0072767,"lng":12.5236549},{"via":"Via Capoliveri","civico":"31","interni":2,"scala":"","lat":42.0074434,"lng":12.5239484},{"via":"Via Capoliveri","civico":"32","interni":1,"scala":"","lat":42.0073819,"lng":12.5240529},{"via":"Via Capoliveri","civico":"33","interni":6,"scala":"","lat":42.007449,"lng":12.5241487},{"via":"Via Capoliveri","civico":"34a","interni":2,"scala":"","lat":42.007182,"lng":12.5243122},{"via":"Via Capoliveri","civico":"34b","interni":2,"scala":"","lat":42.007182,"lng":12.5243122},{"via":"Via Capoliveri","civico":"36","interni":4,"scala":"","lat":42.0073629,"lng":12.5245126},{"via":"Via Capoliveri","civico":"37","interni":5,"scala":"","lat":42.0074828,"lng":12.5244352},{"via":"Via Capoliveri","civico":"38","interni":4,"scala":"","lat":42.0072776,"lng":12.5247874},{"via":"Via Capoliveri","civico":"39","interni":4,"scala":"","lat":42.0074298,"lng":12.524669},{"via":"Via Capoliveri","civico":"40","interni":3,"scala":"","lat":42.0072782,"lng":12.5248614},{"via":"Via Capoliveri","civico":"42","interni":1,"scala":"","lat":42.0072752,"lng":12.5249019},{"via":"Via Capoliveri","civico":"44","interni":9,"scala":"","lat":42.0071643,"lng":12.5251098},{"via":"Via Capoliveri","civico":"46","interni":2,"scala":"","lat":42.0070872,"lng":12.5253846},{"via":"Via Capoliveri","civico":"52","interni":3,"scala":"","lat":42.0070618,"lng":12.5255114},{"via":"Via Capoliveri","civico":"55","interni":1,"scala":"","lat":42.0072995,"lng":12.5259174},{"via":"Via Capoliveri","civico":"62","interni":8,"scala":"","lat":42.0068749,"lng":12.5262112},{"via":"Via Capoliveri","civico":"66","interni":4,"scala":"","lat":42.0068251,"lng":12.5264598},{"via":"Via Capoliveri","civico":"68","interni":2,"scala":"","lat":42.0067914,"lng":12.5265838},{"via":"Via Capoliveri","civico":"70","interni":4,"scala":"","lat":42.0067314,"lng":12.5268261},{"via":"Via Capoliveri","civico":"72","interni":1,"scala":"","lat":42.0067416,"lng":12.5270113},{"via":"Via Capoliveri","civico":"73","interni":5,"scala":"","lat":42.0072802,"lng":12.5271884},{"via":"Via Capoliveri","civico":"74","interni":0,"scala":"","lat":42.0067266,"lng":12.527075},{"via":"Via Capoliveri","civico":"75","interni":1,"scala":"","lat":42.0069386,"lng":12.527265},{"via":"Via Capoliveri","civico":"76","interni":2,"scala":"","lat":42.0066381,"lng":12.5274358},{"via":"Via Capoliveri","civico":"81","interni":3,"scala":"","lat":42.0068904,"lng":12.5278384},{"via":"Via Capoliveri","civico":"87","interni":6,"scala":"","lat":42.0066321,"lng":12.5279021},{"via":"Via Capoliveri","civico":"92","interni":2,"scala":"","lat":42.0064407,"lng":12.527373},{"via":"Via Capoliveri","civico":"93","interni":3,"scala":"","lat":42.0062693,"lng":12.527626},{"via":"Via Capoliveri","civico":"94","interni":1,"scala":"","lat":42.0064392,"lng":12.5273722},{"via":"Via Capoliveri","civico":"95","interni":4,"scala":"","lat":42.0061817,"lng":12.5275605},{"via":"Via Capoliveri","civico":"99","interni":6,"scala":"","lat":42.005978,"lng":12.5273308},{"via":"Via Capoliveri","civico":"101","interni":1,"scala":"","lat":42.0058289,"lng":12.5272104},{"via":"Via Capoliveri","civico":"105","interni":8,"scala":"","lat":42.0060625,"lng":12.5274165},{"via":"Via Terranuova Bracciolini","civico":"5","interni":1,"scala":"","lat":42.0063275,"lng":12.5256467},{"via":"Via Terranuova Bracciolini","civico":"8","interni":3,"scala":"","lat":42.0060928,"lng":12.5257539},{"via":"Via Terranuova Bracciolini","civico":"9","interni":3,"scala":"","lat":42.0062915,"lng":12.5258556},{"via":"Via Terranuova Bracciolini","civico":"10","interni":2,"scala":"","lat":42.0060756,"lng":12.5259034},{"via":"Via Terranuova Bracciolini","civico":"10 A","interni":3,"scala":"","lat":42.0060756,"lng":12.5259034},{"via":"Via Terranuova Bracciolini","civico":"12","interni":4,"scala":"","lat":42.0060414,"lng":12.526108},{"via":"Via Terranuova Bracciolini","civico":"13","interni":5,"scala":"","lat":42.0063658,"lng":12.5260602},{"via":"Via Terranuova Bracciolini","civico":"14","interni":3,"scala":"","lat":42.0060246,"lng":12.526183},{"via":"Via Terranuova Bracciolini","civico":"16","interni":2,"scala":"","lat":42.0060016,"lng":12.5262851},{"via":"Via Terranuova Bracciolini","civico":"18","interni":1,"scala":"","lat":42.0060774,"lng":12.5264194},{"via":"Via Terranuova Bracciolini","civico":"19","interni":6,"scala":"","lat":42.0062352,"lng":12.5263962},{"via":"Via Terranuova Bracciolini","civico":"22","interni":8,"scala":"","lat":42.0059506,"lng":12.5266353},{"via":"Via Terranuova Bracciolini","civico":"24","interni":1,"scala":"","lat":42.0060046,"lng":12.5268609},{"via":"Via Terranuova Bracciolini","civico":"29","interni":24,"scala":"","lat":42.0062092,"lng":12.5270031},{"via":"Via Sassetta","civico":"6","interni":1,"scala":"","lat":42.0055145,"lng":12.5237745},{"via":"Via Sassetta","civico":"7","interni":2,"scala":"","lat":42.0057756,"lng":12.5237219},{"via":"Via Sassetta","civico":"8","interni":1,"scala":"","lat":42.005525,"lng":12.5238411},{"via":"Via Sassetta","civico":"9","interni":3,"scala":"","lat":42.0056688,"lng":12.5238779},{"via":"Via Sassetta","civico":"11","interni":4,"scala":"","lat":42.0056688,"lng":12.5238779},{"via":"Via Sassetta","civico":"12","interni":1,"scala":"","lat":42.0055756,"lng":12.5241586},{"via":"Via Sassetta","civico":"13","interni":2,"scala":"","lat":42.0057276,"lng":12.5239259},{"via":"Via Sassetta","civico":"19","interni":6,"scala":"","lat":42.0058639,"lng":12.5241221},{"via":"Via Sassetta","civico":"23","interni":1,"scala":"","lat":42.0060699,"lng":12.5241187},{"via":"Via Sassetta","civico":"25","interni":3,"scala":"","lat":42.0060857,"lng":12.5241984},{"via":"Via Sassetta","civico":"29","interni":3,"scala":"","lat":42.0061097,"lng":12.524419},{"via":"Via Sassetta","civico":"30","interni":10,"scala":"","lat":42.0055228,"lng":12.5242838},{"via":"Via Sassetta","civico":"38","interni":4,"scala":"","lat":42.0054314,"lng":12.5245489},{"via":"Via Sassetta","civico":"40","interni":5,"scala":"","lat":42.0056677,"lng":12.5244659},{"via":"Via Sassetta","civico":"42","interni":1,"scala":"","lat":42.0058527,"lng":12.5244516},{"via":"Via Miolata","civico":"5","interni":6,"scala":"","lat":42.008557,"lng":12.5220942},{"via":"Via Miolata","civico":"6","interni":1,"scala":"","lat":42.0082151,"lng":12.522098},{"via":"Via Miolata","civico":"7","interni":3,"scala":"","lat":42.0083567,"lng":12.5221416},{"via":"Via Miolata","civico":"8","interni":1,"scala":"","lat":42.0081272,"lng":12.5224787},{"via":"Via Miolata","civico":"9","interni":2,"scala":"","lat":42.0084461,"lng":12.522289},{"via":"Via Miolata","civico":"9a","interni":2,"scala":"","lat":42.0084461,"lng":12.522289},{"via":"Via Miolata","civico":"12","interni":2,"scala":"","lat":42.0080426,"lng":12.5225376},{"via":"Via Miolata","civico":"13","interni":2,"scala":"","lat":42.0082846,"lng":12.5223053},{"via":"Via Miolata","civico":"14a","interni":3,"scala":"","lat":42.0079699,"lng":12.5226747},{"via":"Via Miolata","civico":"14b","interni":2,"scala":"","lat":42.0079699,"lng":12.5226747},{"via":"Via Miolata","civico":"15","interni":1,"scala":"","lat":42.0083505,"lng":12.5225064},{"via":"Via Miolata","civico":"16","interni":2,"scala":"","lat":42.0078738,"lng":12.52288},{"via":"Via Miolata","civico":"18","interni":1,"scala":"","lat":42.0077156,"lng":12.5231608},{"via":"Via Miolata","civico":"19","interni":2,"scala":"","lat":42.0084555,"lng":12.5227137},{"via":"Via Miolata","civico":"20","interni":1,"scala":"","lat":42.007658,"lng":12.5232871},{"via":"Via Miolata","civico":"21","interni":2,"scala":"","lat":42.0086078,"lng":12.5228331},{"via":"Via Miolata","civico":"22","interni":2,"scala":"","lat":42.0076847,"lng":12.5240129},{"via":"Via Miolata","civico":"24","interni":6,"scala":"","lat":42.0076869,"lng":12.5242405},{"via":"Via Miolata","civico":"25","interni":9,"scala":"","lat":42.0081096,"lng":12.5228992},{"via":"Via Miolata","civico":"27","interni":1,"scala":"","lat":42.0081118,"lng":12.5229128},{"via":"Via Miolata","civico":"28","interni":5,"scala":"","lat":42.0076766,"lng":12.5244675},{"via":"Via Miolata","civico":"29","interni":3,"scala":"","lat":42.0081078,"lng":12.5229211},{"via":"Via Miolata","civico":"31","interni":3,"scala":"","lat":42.0081096,"lng":12.5228992},{"via":"Via Miolata","civico":"35","interni":1,"scala":"","lat":42.0081091,"lng":12.523845},{"via":"Via Miolata","civico":"35 B","interni":2,"scala":"","lat":42.0081091,"lng":12.523845},{"via":"Via Miolata","civico":"35 C","interni":2,"scala":"","lat":42.0081091,"lng":12.523845},{"via":"Via Miolata","civico":"37","interni":0,"scala":"","lat":42.0079078,"lng":12.5233519},{"via":"Via Miolata","civico":"37a","interni":3,"scala":"","lat":42.0079078,"lng":12.5233519},{"via":"Via Miolata","civico":"37b","interni":1,"scala":"","lat":42.0079078,"lng":12.5233519},{"via":"Via Miolata","civico":"38","interni":2,"scala":"","lat":42.0076103,"lng":12.5247301},{"via":"Via Miolata","civico":"39","interni":4,"scala":"","lat":42.0079227,"lng":12.5235317},{"via":"Via Miolata","civico":"40","interni":2,"scala":"","lat":42.0075383,"lng":12.5250069},{"via":"Via Miolata","civico":"41","interni":5,"scala":"","lat":42.0079341,"lng":12.5237516},{"via":"Via Miolata","civico":"43","interni":6,"scala":"","lat":42.0079715,"lng":12.5240219},{"via":"Via Miolata","civico":"45","interni":2,"scala":"","lat":42.007967,"lng":12.5242718},{"via":"Via Miolata","civico":"45a","interni":2,"scala":"","lat":42.007967,"lng":12.5242718},{"via":"Via Miolata","civico":"47","interni":2,"scala":"","lat":42.0079671,"lng":12.5244048},{"via":"Via Miolata","civico":"49","interni":4,"scala":"","lat":42.0079917,"lng":12.5245263},{"via":"Via Miolata","civico":"51","interni":3,"scala":"","lat":42.0078333,"lng":12.524567},{"via":"Via Miolata","civico":"53","interni":1,"scala":"","lat":42.0079021,"lng":12.5247904},{"via":"Via Miolata","civico":"55","interni":2,"scala":"","lat":42.0078806,"lng":12.5249108},{"via":"Via Miolata","civico":"57","interni":6,"scala":"","lat":42.0078069,"lng":12.5250772},{"via":"Via Miolata","civico":"61","interni":5,"scala":"","lat":42.007689,"lng":12.5251899},{"via":"Via Miolata","civico":"63","interni":1,"scala":"","lat":42.0077026,"lng":12.5253715},{"via":"Via Miolata","civico":"65","interni":2,"scala":"","lat":42.0076398,"lng":12.5254579},{"via":"Via delle Lucarie","civico":"1","interni":2,"scala":"","lat":42.0090406,"lng":12.5206434},{"via":"Via delle Lucarie","civico":"4","interni":1,"scala":"","lat":42.0088981,"lng":12.5207784},{"via":"Via delle Lucarie","civico":"5a","interni":1,"scala":"","lat":42.0090733,"lng":12.5208598},{"via":"Via delle Lucarie","civico":"6","interni":1,"scala":"","lat":42.0088984,"lng":12.5207769},{"via":"Via delle Lucarie","civico":"6a","interni":2,"scala":"","lat":42.0088984,"lng":12.5207769},{"via":"Via delle Lucarie","civico":"6b","interni":1,"scala":"","lat":42.0088614,"lng":12.5209434},{"via":"Via delle Lucarie","civico":"7","interni":0,"scala":"","lat":42.0091225,"lng":12.5209943},{"via":"Via delle Lucarie","civico":"8","interni":1,"scala":"","lat":42.008839,"lng":12.5210535},{"via":"Via delle Lucarie","civico":"9","interni":3,"scala":"","lat":42.0090605,"lng":12.5210476},{"via":"Via delle Lucarie","civico":"10","interni":1,"scala":"","lat":42.00888,"lng":12.5211061},{"via":"Via delle Lucarie","civico":"11","interni":2,"scala":"","lat":42.008936,"lng":12.5212098},{"via":"Via delle Lucarie","civico":"12","interni":0,"scala":"","lat":42.008936,"lng":12.5212098},{"via":"Via delle Lucarie","civico":"13","interni":3,"scala":"","lat":42.009034,"lng":12.5213005},{"via":"Via delle Lucarie","civico":"14","interni":4,"scala":"","lat":42.0087162,"lng":12.5213083},{"via":"Via delle Lucarie","civico":"16","interni":1,"scala":"","lat":42.0087052,"lng":12.5213914},{"via":"Via delle Lucarie","civico":"19","interni":1,"scala":"","lat":42.0089121,"lng":12.5215041},{"via":"Via delle Lucarie","civico":"19a","interni":1,"scala":"","lat":42.0089121,"lng":12.5215041},{"via":"Via delle Lucarie","civico":"21","interni":6,"scala":"","lat":42.0087678,"lng":12.5215906},{"via":"Via delle Lucarie","civico":"23","interni":4,"scala":"","lat":42.0085794,"lng":12.5217029},{"via":"Via delle Lucarie","civico":"23b","interni":7,"scala":"","lat":42.0085794,"lng":12.5217029},{"via":"Via delle Lucarie","civico":"24","interni":2,"scala":"","lat":42.008506,"lng":12.5215444},{"via":"Via delle Lucarie","civico":"25a","interni":1,"scala":"","lat":42.0080593,"lng":12.5222153},{"via":"Via delle Lucarie","civico":"25c","interni":2,"scala":"","lat":42.0080593,"lng":12.5222153},{"via":"Via delle Lucarie","civico":"25i","interni":1,"scala":"","lat":42.0080593,"lng":12.5222153},{"via":"Via delle Lucarie","civico":"26","interni":3,"scala":"","lat":42.0082751,"lng":12.5216294},{"via":"Via delle Lucarie","civico":"26a","interni":3,"scala":"","lat":42.0082751,"lng":12.5216294},{"via":"Via delle Lucarie","civico":"27","interni":1,"scala":"","lat":42.00798,"lng":12.5222686},{"via":"Via delle Lucarie","civico":"28","interni":4,"scala":"","lat":42.0080834,"lng":12.5217518},{"via":"Via delle Lucarie","civico":"28f","interni":1,"scala":"","lat":42.0080834,"lng":12.5217518},{"via":"Via delle Lucarie","civico":"29","interni":3,"scala":"","lat":42.0078604,"lng":12.5224022},{"via":"Via delle Lucarie","civico":"31","interni":4,"scala":"","lat":42.0076485,"lng":12.5223257},{"via":"Via delle Lucarie","civico":"35","interni":4,"scala":"","lat":42.0075631,"lng":12.5224857},{"via":"Via delle Lucarie","civico":"36","interni":5,"scala":"","lat":42.0078499,"lng":12.5220119},{"via":"Via delle Lucarie","civico":"37","interni":13,"scala":"","lat":42.0074464,"lng":12.5225886},{"via":"Via delle Lucarie","civico":"39","interni":1,"scala":"","lat":42.0070868,"lng":12.5225411},{"via":"Via delle Lucarie","civico":"39a","interni":1,"scala":"","lat":42.0070868,"lng":12.5225411},{"via":"Via delle Lucarie","civico":"39b","interni":1,"scala":"","lat":42.0070868,"lng":12.5225411},{"via":"Via delle Lucarie","civico":"41","interni":1,"scala":"","lat":42.0069977,"lng":12.52266},{"via":"Via delle Lucarie","civico":"41a","interni":1,"scala":"","lat":42.0069977,"lng":12.52266},{"via":"Via delle Lucarie","civico":"42e","interni":6,"scala":"","lat":42.0077466,"lng":12.5219859},{"via":"Via delle Lucarie","civico":"42b","interni":8,"scala":"B","lat":42.0077466,"lng":12.5219859},{"via":"Via delle Lucarie","civico":"43","interni":6,"scala":"","lat":42.0069152,"lng":12.5226744},{"via":"Via delle Lucarie","civico":"44","interni":7,"scala":"","lat":42.0072786,"lng":12.5223318},{"via":"Via delle Lucarie","civico":"46","interni":6,"scala":"","lat":42.0071457,"lng":12.5222493},{"via":"Via delle Lucarie","civico":"47","interni":4,"scala":"","lat":42.0064831,"lng":12.5225673},{"via":"Via delle Lucarie","civico":"48","interni":4,"scala":"","lat":42.0068158,"lng":12.5223992},{"via":"Via delle Lucarie","civico":"49","interni":6,"scala":"","lat":42.006399,"lng":12.5228003},{"via":"Via delle Lucarie","civico":"50a","interni":1,"scala":"","lat":42.0067433,"lng":12.5223729},{"via":"Via delle Lucarie","civico":"52","interni":2,"scala":"","lat":42.0066814,"lng":12.5223783},{"via":"Via Sassetta","civico":"38","interni":1,"scala":"","lat":42.0054314,"lng":12.5245489},{"via":"Via Sassetta","civico":"40","interni":6,"scala":"","lat":42.0056677,"lng":12.5244659},{"via":"Via Sassetta","civico":"42","interni":1,"scala":"","lat":42.0058527,"lng":12.5244516},{"via":"Via delle Lucarie","civico":"54","interni":9,"scala":"","lat":42.0064613,"lng":12.5224534},{"via":"Via delle Lucarie","civico":"55","interni":3,"scala":"","lat":42.006085,"lng":12.5232524},{"via":"Via delle Lucarie","civico":"57","interni":8,"scala":"","lat":42.0059749,"lng":12.5235664},{"via":"Via delle Lucarie","civico":"58","interni":3,"scala":"","lat":42.0062636,"lng":12.5227729},{"via":"Via delle Lucarie","civico":"59","interni":3,"scala":"","lat":42.0057466,"lng":12.5235385},{"via":"Via delle Lucarie","civico":"59 A","interni":4,"scala":"","lat":42.0057466,"lng":12.5235385},{"via":"Via delle Lucarie","civico":"61","interni":1,"scala":"","lat":42.0055135,"lng":12.5235903},{"via":"Via delle Lucarie","civico":"73","interni":6,"scala":"","lat":42.0052079,"lng":12.5236017},{"via":"Via delle Lucarie","civico":"77","interni":8,"scala":"","lat":42.0050108,"lng":12.5235885},{"via":"Via delle Lucarie","civico":"78","interni":5,"scala":"","lat":42.0054216,"lng":12.5232458},{"via":"Via delle Lucarie","civico":"81","interni":3,"scala":"","lat":42.004916,"lng":12.5242053},{"via":"Via delle Lucarie","civico":"82","interni":12,"scala":"","lat":42.0052194,"lng":12.5233201},{"via":"Via delle Lucarie","civico":"83","interni":2,"scala":"","lat":42.0049498,"lng":12.5245797},{"via":"Via delle Lucarie","civico":"83","interni":2,"scala":"A","lat":42.0049498,"lng":12.5245797},{"via":"Via delle Lucarie","civico":"83","interni":4,"scala":"B","lat":42.0049498,"lng":12.5245797},{"via":"Via delle Lucarie","civico":"83","interni":4,"scala":"C","lat":42.0049498,"lng":12.5245797},{"via":"Via delle Lucarie","civico":"86","interni":2,"scala":"","lat":42.0050803,"lng":12.523413},{"via":"Via delle Lucarie","civico":"88","interni":3,"scala":"","lat":42.0049353,"lng":12.5235815},{"via":"Via delle Lucarie","civico":"90","interni":2,"scala":"","lat":42.0048884,"lng":12.5235927},{"via":"Via delle Lucarie","civico":"91","interni":2,"scala":"","lat":42.0049646,"lng":12.5247059},{"via":"Via delle Lucarie","civico":"92","interni":1,"scala":"","lat":42.0047061,"lng":12.5240239},{"via":"Via delle Lucarie","civico":"93","interni":2,"scala":"","lat":42.0054119,"lng":12.5250301},{"via":"Via delle Lucarie","civico":"93b","interni":5,"scala":"","lat":42.0054119,"lng":12.5250301},{"via":"Via delle Lucarie","civico":"95a","interni":12,"scala":"","lat":42.0056405,"lng":12.5252182},{"via":"Via delle Lucarie","civico":"96","interni":4,"scala":"","lat":42.0047391,"lng":12.5242471},{"via":"Via delle Lucarie","civico":"97","interni":4,"scala":"","lat":42.0058952,"lng":12.5252265},{"via":"Via delle Lucarie","civico":"99","interni":15,"scala":"","lat":42.0061163,"lng":12.5250094},{"via":"Via delle Lucarie","civico":"102/106/\n108","interni":4,"scala":"","lat":42.0049653,"lng":12.5250189},{"via":"Via delle Lucarie","civico":"108c","interni":1,"scala":"","lat":42.0051026,"lng":12.5251064},{"via":"Via delle Lucarie","civico":"110","interni":1,"scala":"","lat":42.0052878,"lng":12.5252273},{"via":"Via delle Lucarie","civico":"112","interni":2,"scala":"","lat":42.0053434,"lng":12.5252509},{"via":"Via delle Lucarie","civico":"114","interni":2,"scala":"","lat":42.0053539,"lng":12.5254282},{"via":"Via delle Lucarie","civico":"116","interni":1,"scala":"","lat":42.0056892,"lng":12.5254765},{"via":"Via delle Lucarie","civico":"118","interni":1,"scala":"","lat":42.0058419,"lng":12.5254736},{"via":"Via delle Lucarie","civico":"120","interni":12,"scala":"","lat":42.0059653,"lng":12.5253435},{"via":"Via delle Lucarie","civico":"121","interni":5,"scala":"","lat":42.006527,"lng":12.5252171},{"via":"Via delle Lucarie","civico":"122","interni":1,"scala":"","lat":42.0063856,"lng":12.5253835},{"via":"Via delle Lucarie","civico":"124","interni":2,"scala":"","lat":42.0064491,"lng":12.5253831},{"via":"Via delle Lucarie","civico":"126","interni":2,"scala":"","lat":42.0066672,"lng":12.5254416},{"via":"Vicolo delle Lucarie","civico":"6","interni":7,"scala":"","lat":42.0038659,"lng":12.5231511},{"via":"Vicolo delle Lucarie","civico":"8","interni":3,"scala":"","lat":42.0038493,"lng":12.5230191},{"via":"Vicolo delle Lucarie","civico":"12","interni":1,"scala":"","lat":42.0038963,"lng":12.5229712},{"via":"Vicolo delle Lucarie","civico":"16","interni":1,"scala":"","lat":42.0038904,"lng":12.5227436},{"via":"Vicolo delle Lucarie","civico":"26","interni":2,"scala":"","lat":42.0041189,"lng":12.522357},{"via":"Vicolo delle Lucarie","civico":"29","interni":6,"scala":"","lat":42.0042697,"lng":12.522005},{"via":"Vicolo delle Lucarie","civico":"32","interni":6,"scala":"","lat":42.0042848,"lng":12.5223216},{"via":"Vicolo delle Lucarie","civico":"34","interni":5,"scala":"","lat":42.0045377,"lng":12.5220766},{"via":"Vicolo delle Lucarie","civico":"34b","interni":2,"scala":"","lat":42.0045377,"lng":12.5220766},{"via":"Vicolo delle Lucarie","civico":"36","interni":4,"scala":"","lat":42.004517,"lng":12.522166},{"via":"Vicolo delle Lucarie","civico":"37","interni":16,"scala":"","lat":42.0048088,"lng":12.5219231},{"via":"Vicolo delle Lucarie","civico":"38a","interni":2,"scala":"","lat":42.004677,"lng":12.5220538},{"via":"Vicolo delle Lucarie","civico":"38b","interni":2,"scala":"","lat":42.004677,"lng":12.5220538},{"via":"Vicolo delle Lucarie","civico":"40","interni":1,"scala":"","lat":42.0048985,"lng":12.5222457},{"via":"Vicolo delle Lucarie","civico":"45","interni":9,"scala":"","lat":42.0054634,"lng":12.5222865},{"via":"Vicolo delle Lucarie","civico":"46","interni":1,"scala":"","lat":42.005272,"lng":12.5223143},{"via":"Vicolo delle Lucarie","civico":"48","interni":3,"scala":"","lat":42.0054019,"lng":12.5224049},{"via":"Vicolo delle Lucarie","civico":"50","interni":3,"scala":"","lat":42.0052658,"lng":12.5224687},{"via":"Vicolo delle Lucarie","civico":"55","interni":4,"scala":"","lat":42.0053669,"lng":12.5229097},{"via":"Vicolo delle Lucarie","civico":"56","interni":4,"scala":"","lat":42.0050865,"lng":12.522659},{"via":"Vicolo delle Lucarie","civico":"58","interni":1,"scala":"","lat":42.0049076,"lng":12.5229241},{"via":"Vicolo delle Lucarie","civico":"59","interni":2,"scala":"","lat":42.0052087,"lng":12.5229228},{"via":"Vicolo delle Lucarie","civico":"60","interni":2,"scala":"","lat":42.004809,"lng":12.5231424},{"via":"Vicolo delle Lucarie","civico":"60a","interni":1,"scala":"","lat":42.004809,"lng":12.5231424},{"via":"Vicolo delle Lucarie","civico":"61","interni":4,"scala":"","lat":42.0051049,"lng":12.5230169},{"via":"Vicolo delle Lucarie","civico":"62","interni":2,"scala":"","lat":42.0047826,"lng":12.5231436},{"via":"Vicolo delle Lucarie","civico":"62a","interni":1,"scala":"","lat":42.0047826,"lng":12.5231436},{"via":"Vicolo delle Lucarie","civico":"62b","interni":4,"scala":"","lat":42.0047826,"lng":12.5231436},{"via":"Vicolo delle Lucarie","civico":"62c","interni":3,"scala":"","lat":42.0047826,"lng":12.5231436},{"via":"Vicolo delle Lucarie","civico":"64","interni":2,"scala":"","lat":42.0046557,"lng":12.5233089},{"via":"Vicolo delle Lucarie","civico":"65","interni":2,"scala":"","lat":42.0050292,"lng":12.5232438},{"via":"Vicolo delle Lucarie","civico":"65a","interni":4,"scala":"","lat":42.0050292,"lng":12.5232438},{"via":"Vicolo delle Lucarie","civico":"66","interni":1,"scala":"","lat":42.0043521,"lng":12.5232877},{"via":"Vicolo delle Lucarie","civico":"66","interni":3,"scala":"","lat":42.0043521,"lng":12.5232877},{"via":"Vicolo delle Lucarie","civico":"68","interni":4,"scala":"","lat":42.0045883,"lng":12.5233615},{"via":"Vicolo delle Lucarie","civico":"70a","interni":1,"scala":"","lat":42.0047726,"lng":12.5233279},{"via":"Vicolo delle Lucarie","civico":"70b","interni":1,"scala":"","lat":42.0047726,"lng":12.5233279},{"via":"Vicolo delle Lucarie","civico":"71","interni":1,"scala":"","lat":42.0048344,"lng":12.5236778},{"via":"Vicolo delle Lucarie","civico":"74","interni":2,"scala":"","lat":42.0046155,"lng":12.5237192},{"via":"Vicolo delle Lucarie","civico":"82","interni":3,"scala":"","lat":42.0046884,"lng":12.5238964},{"via":"Via della Maremma","civico":"109","interni":15,"scala":"Scala A","lat":42.0083705,"lng":12.5246147},{"via":"Via della Maremma","civico":"109","interni":15,"scala":"Scala B","lat":42.0083705,"lng":12.5246147},{"via":"Via della Maremma","civico":"123","interni":64,"scala":"","lat":42.0081238,"lng":12.5262893},{"via":"Via della Maremma","civico":"127","interni":48,"scala":"","lat":42.0087179,"lng":12.5266226},{"via":"Via della Maremma","civico":"134","interni":27,"scala":"","lat":42.0081502,"lng":12.5269369},{"via":"Via della Maremma","civico":"135","interni":8,"scala":"","lat":42.0087179,"lng":12.5266227},{"via":"Via della Maremma","civico":"136","interni":24,"scala":"","lat":42.0081682,"lng":12.5269737},{"via":"Via della Maremma","civico":"147","interni":16,"scala":"","lat":42.0089945,"lng":12.5270313},{"via":"Via della Maremma","civico":"151","interni":16,"scala":"","lat":42.0091972,"lng":12.5271301},{"via":"Via della Maremma","civico":"155","interni":16,"scala":"","lat":42.0096126,"lng":12.5267714},{"via":"Via Val D'orcia","civico":"22","interni":37,"scala":"","lat":42.0073529,"lng":12.5263883},{"via":"Via Barberino Val D'elsa","civico":"2","interni":1,"scala":"","lat":42.0064577,"lng":12.5231013},{"via":"Via Barberino Val D'elsa","civico":"4","interni":2,"scala":"","lat":42.0065135,"lng":12.5230836},{"via":"Via Barberino Val D'elsa","civico":"8","interni":1,"scala":"","lat":42.0067223,"lng":12.5230464},{"via":"Via Barberino Val D'elsa","civico":"10","interni":2,"scala":"","lat":42.0067429,"lng":12.523108},{"via":"Via Barberino Val D'elsa","civico":"12","interni":2,"scala":"","lat":42.0068018,"lng":12.5230941},{"via":"Via Barberino Val D'elsa","civico":"20","interni":4,"scala":"","lat":42.0069862,"lng":12.5230707},{"via":"Via Barberino Val D'elsa","civico":"22","interni":2,"scala":"","lat":42.0069862,"lng":12.5230707},{"via":"Via Salaria","civico":"1257","interni":2,"scala":"","lat":41.9934202,"lng":12.5136705},{"via":"Via Salaria","civico":"1305","interni":1,"scala":"","lat":41.9967115,"lng":12.5165239},{"via":"Via Salaria","civico":"1377","interni":0,"scala":"","lat":42.001368,"lng":12.5178976},{"via":"Via Pomonte","civico":"31","interni":3,"scala":"","lat":42.0080711,"lng":12.5141995},{"via":"Via Riva del Fiume","civico":"21","interni":3,"scala":"","lat":42.0128023,"lng":12.5184024},{"via":"Via Chiesina Uzzanese","civico":"24","interni":4,"scala":"","lat":42.0156877,"lng":12.5232677},{"via":"Via del Casale di Settebagni","civico":"28","interni":3,"scala":"","lat":41.9942113,"lng":12.5166857},{"via":"Via del Casale di Settebagni","civico":"32","interni":6,"scala":"","lat":41.9940288,"lng":12.5167027},{"via":"Via del Casale di Settebagni","civico":"36","interni":4,"scala":"","lat":41.9937588,"lng":12.5166459},{"via":"Via del Casale di Settebagni","civico":"40","interni":5,"scala":"","lat":41.993432,"lng":12.5166995},{"via":"Via Monte di Casa","civico":"5","interni":3,"scala":"","lat":42.0024799,"lng":12.5197712},{"via":"Via Monte di Casa","civico":"6","interni":4,"scala":"","lat":42.0026015,"lng":12.5197806},{"via":"Via Monte di Casa","civico":"9","interni":1,"scala":"","lat":42.0029657,"lng":12.5201427},{"via":"Via Monte di Casa","civico":"15","interni":3,"scala":"","lat":41.9904636,"lng":12.5181673},{"via":"Via Monte di Casa","civico":"17","interni":2,"scala":"","lat":41.9900407,"lng":12.5199236},{"via":"Via Monte di Casa","civico":"19","interni":3,"scala":"","lat":41.990082,"lng":12.5202731},{"via":"Via Monte di Casa","civico":"21","interni":16,"scala":"","lat":41.9902616,"lng":12.5204527},{"via":"Via Monte di Casa","civico":"24","interni":1,"scala":"","lat":41.9909234,"lng":12.5169623},{"via":"Via Monte di Casa","civico":"63","interni":45,"scala":"","lat":41.9928029,"lng":12.5213225},{"via":"Via Monte di Casa","civico":"63","interni":45,"scala":"","lat":41.9928029,"lng":12.5213225},{"via":"Via Monte di Casa","civico":"69","interni":2,"scala":"","lat":41.9938831,"lng":12.5224835},{"via":"Via Monte di Casa","civico":"73","interni":2,"scala":"","lat":41.9929894,"lng":12.5218905},{"via":"Via Monte di Casa","civico":"75","interni":1,"scala":"","lat":41.9930505,"lng":12.5219726},{"via":"Via Monte di Casa","civico":"77","interni":1,"scala":"","lat":41.9932705,"lng":12.5222642},{"via":"Via della Marcigliana","civico":"697","interni":3,"scala":"","lat":41.9935584,"lng":12.5445434},{"via":"Via della Marcigliana","civico":"723","interni":2,"scala":"","lat":41.9929302,"lng":12.5443239},{"via":"Via della Marcigliana","civico":"725","interni":1,"scala":"","lat":41.9956523,"lng":12.5442567},{"via":"Via della Marcigliana","civico":"733","interni":1,"scala":"","lat":41.9961609,"lng":12.5441229},{"via":"Via della Marcigliana","civico":"739","interni":3,"scala":"","lat":41.9963209,"lng":12.5439646},{"via":"Via della Marcigliana","civico":"747","interni":1,"scala":"","lat":41.9975059,"lng":12.5440848},{"via":"Via della Marcigliana","civico":"749","interni":1,"scala":"","lat":41.9975485,"lng":12.5440955},{"via":"Via della Marcigliana","civico":"900","interni":1,"scala":"","lat":42.0032521,"lng":12.5447569},{"via":"Via Salaria","civico":"1851","interni":5,"scala":"","lat":42.0181246,"lng":12.534},{"via":"Via Salaria","civico":"1852","interni":15,"scala":"","lat":42.0328796,"lng":12.5498926},{"via":"Via Cesare Razzaboni","civico":"1965","interni":1,"scala":"F","lat":42.0441282,"lng":12.5575544},{"via":"Via Cesare Razzaboni","civico":"1965","interni":2,"scala":"H","lat":42.0441282,"lng":12.5575544},{"via":"Via Modesto Panetti","civico":"87","interni":3,"scala":"","lat":42.0505339,"lng":12.5643548},{"via":"Via Modesto Panetti","civico":"89","interni":1,"scala":"","lat":42.050509,"lng":12.5641845}];
+
+// ========== STATO GLOBALE ==========
+let API_KEY = '';
+let modoCorrente = ''; // 'campo' | 'bo'
+
+// CAMPO
+let giornoSel=null, turnoSel=null, richPending=null, tipoSegSel='', segCiv=null;
+let gmap=null, gmarkers=[], mapInitialized=false, filtroCorrente='tutti';
+
+// BACK OFFICE
+let campagna = {vie:{}}; // {via: {attiva:bool, civici:[...]}}
+let turniBO = []; // turni creati dal back office
+let segnalazioniBO = [];
+const EMOJIS = ['⛪','✝','🕊','🙏','📿','✨'];
+const COLS = ['#378ADD','#639922','#BA7517','#8B4CB4','#C44B3A','#1A7A6E'];
+const BGSM = ['#E6F1FB','#EAF3DE','#FAEEDA','#F3EBF9','#FDECEA','#E0F3F1'];
+
+// ========== INIT ==========
+function goMode(modo){
+  modoCorrente = modo;
+  if(modo === 'campo'){
+    goScreen('s-apikey');
+  } else {
+    initBO();
+    goScreen('s-bo');
+  }
+}
+
+function inizializza(){
+  const k = document.getElementById('inp-apikey').value.trim();
+  if(!k.startsWith('AIza')){showToast('⚠️ Chiave non valida');return;}
+  API_KEY = k;
+  // Carica turni dal back office se presenti, altrimenti usa demo
+  renderGiorni();
+  goScreen('s-giorni');
+}
+
+// ========== NAV ==========
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active');
+    if(s.id==='s-mappa') s.style.display='none';
+  });
+  document.getElementById(id).classList.add('active');
+  const inTurno = id==='s-turno';
+  document.getElementById('fab').classList.toggle('active', inTurno);
+  document.getElementById('mappa-banner').classList.toggle('active', inTurno);
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ========== CAMPO: GIORNI ==========
+function renderGiorni(){
+  const cont = document.getElementById('giorni-list');
+  cont.innerHTML = '';
+  const giorni = turniBO.length ? turniBO.map(t=>({id:t.id,data:t.data,oggi:false,turni:t.sacerdoti})) : getDemoGiorni();
+  giorni.forEach(g=>{
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' + (g.oggi?' today':'');
+    const nt = g.turni?.length || 0;
+    btn.innerHTML = `<div><div style="font-size:14px;font-weight:600;color:#1a3a2a">${g.data}</div><div style="font-size:12px;color:#888;margin-top:2px">${nt} sacerdoti</div></div>${g.oggi?'<span class="day-badge">Oggi</span>':'<span style="color:#ccc;font-size:18px">›</span>'}`;
+    btn.onclick = ()=>{
+      giornoSel = g;
+      document.getElementById('s2-title').textContent = g.data;
+      renderSacerdoti();
+      goScreen('s-sacerdoti');
+    };
+    cont.appendChild(btn);
+  });
+}
+
+function getDemoGiorni(){
+  return [
+    {id:'g1',data:'Sabato 25 gennaio 2025',oggi:true,turni:getDemoTurni('g1')},
+    {id:'g2',data:'Domenica 26 gennaio 2025',oggi:false,turni:getDemoTurni('g2')},
+  ];
+}
+
+function mkC(civ,lat,lng,int,scale){
+  return {civico:civ,lat,lng,interni:int,scale:scale||[],vis:0,ass:0,non:0,rich:0,richList:[],note:''};
+}
+
+function getDemoTurni(gid){
+  if(gid==='g1') return [
+    {id:'t1',nome:'Don Mario',emoji:'⛪',col:'#378ADD',bg:'#E6F1FB',vie:[
+      {via:'Via Salaria',civici:[mkC('1368',42.000419,12.5190,18,['Scala A','Scala B']),mkC('1373',42.001236,12.5165,43,[]),mkC('1383',42.001907,12.5176,24,[]),mkC('1388',42.002400,12.5191,40,['Scala A','Scala B','Scala C'])]},
+      {via:'Via S. Antonio di Padova',civici:[mkC('24',42.002877,12.5203,181,['Pal. A','Pal. B','Pal. C','Pal. D','Pal. E','Pal. F'])]},
+    ]},
+    {id:'t2',nome:'Don Paolo',emoji:'✝',col:'#639922',bg:'#EAF3DE',vie:[
+      {via:'Via Lorenzana',civici:[mkC('5',42.005187,12.5206,25,['Pal. A','Pal. B','Pal. C']),mkC('10',42.005269,12.5207,10,[])]},
+      {via:'Via S. Antonio di Padova',civici:[mkC('55',42.003741,12.5222,50,['Pal. A','Pal. B','Pal. C']),mkC('99',42.004599,12.5252,48,['Scala A','Scala B'])]},
+    ]},
+    {id:'t3',nome:'Diacono Luca',emoji:'🕊',col:'#BA7517',bg:'#FAEEDA',vie:[
+      {via:'Via della Maremma',civici:[mkC('123',42.008124,12.5263,64,[]),mkC('127',42.008718,12.5266,48,[]),mkC('134',42.008150,12.5269,27,[])]},
+      {via:"Via Val D'orcia",civici:[mkC('22',42.007353,12.5264,37,[])]},
+    ]},
+  ];
+  return [
+    {id:'t4',nome:'Don Mario',emoji:'⛪',col:'#378ADD',bg:'#E6F1FB',vie:[{via:'Via Piombino',civici:[mkC('22a',42.012202,12.5198,42,['Scala A','Scala B','Scala C','Scala D'])]}]},
+    {id:'t5',nome:'Don Paolo',emoji:'✝',col:'#639922',bg:'#EAF3DE',vie:[{via:'Via Monte di Casa',civici:[mkC('63',41.992803,12.5213,90,[]),mkC('21',41.990262,12.5205,16,[])]}]},
+  ];
+}
+
+// ========== CAMPO: SACERDOTI ==========
+function renderSacerdoti(){
+  const cont = document.getElementById('sacerdoti-list');
+  cont.innerHTML = '<div class="section-label">Chi sei?</div>';
+  const turni = giornoSel.turni || [];
+  turni.forEach(t=>{
+    const totInt = t.vie.reduce((s,v)=>s+v.civici.reduce((a,c)=>a+c.interni,0),0);
+    const totVis = t.vie.reduce((s,v)=>s+v.civici.reduce((a,c)=>a+c.vis,0),0);
+    const totEd = t.vie.reduce((s,v)=>s+v.civici.length,0);
+    const completati = t.vie.reduce((s,v)=>s+v.civici.filter(c=>statoEd(c)==='completo').length,0);
+    const pct = totInt?Math.round(totVis/totInt*100):0;
+    const card = document.createElement('div');
+    card.className = 'sacard';
+    card.innerHTML = `
+      <div class="sacard-header">
+        <div class="sa-avatar" style="background:${t.bg};color:${t.col}">${t.emoji}</div>
+        <div class="sa-info"><div class="sa-nome">${t.nome}</div><div class="sa-sub">${t.vie.length} vie · ${totEd} edifici · ${totInt} interni</div></div>
+        <span style="color:#ccc;font-size:20px">›</span>
+      </div>
+      <div class="sa-stats">
+        <div class="sa-stat"><div class="sa-stat-n" style="color:#2e7d32">${totVis}</div><div class="sa-stat-l">Visitati</div></div>
+        <div class="sa-stat"><div class="sa-stat-n" style="color:${t.col}">${completati}/${totEd}</div><div class="sa-stat-l">Edifici completi</div></div>
+        <div class="sa-stat"><div class="sa-stat-n" style="color:#888">${pct}%</div><div class="sa-stat-l">Avanzamento</div></div>
+      </div>`;
+    card.onclick = ()=>selTurno(t);
+    cont.appendChild(card);
+  });
+}
+
+function selTurno(t){
+  turnoSel = t;
+  document.getElementById('turno-nome').textContent = t.nome;
+  document.getElementById('turno-data').textContent = giornoSel.data;
+  document.getElementById('turno-header').style.background = t.col;
+  document.getElementById('fab').style.background = t.col;
+  document.getElementById('mappa-btn').style.background = t.col;
+  switchTab('percorso',document.querySelector('.tab3'));
+  renderPercorso();
+  aggiornaProgress();
+  goScreen('s-turno');
+}
+
+// ========== CAMPO: STATO EDIFICIO ==========
+function statoEd(c){
+  const tot=c.vis+c.ass+c.non+c.rich;
+  if(tot===0) return 'da-vis';
+  if(tot>=c.interni) return 'completo';
+  return 'parziale';
+}
+function labelStato(s){
+  return {'da-vis':['Da visitare','badge-da'],'completo':['Completo','badge-completo'],'parziale':['In corso','badge-parziale']}[s];
+}
+
+// ========== CAMPO: PERCORSO ==========
+function renderPercorso(){
+  const cont = document.getElementById('tab-percorso');
+  cont.innerHTML = '';
+  turnoSel.vie.forEach(v=>{
+    const vg = document.createElement('div');
+    vg.className = 'via-group';
+    const completati = v.civici.filter(c=>statoEd(c)==='completo').length;
+    vg.innerHTML = `<div class="via-label">${v.via} <span style="font-weight:400;color:#bbb">· ${completati}/${v.civici.length} completi</span></div>`;
+    v.civici.forEach((c,ci)=>vg.appendChild(buildCard(c,ci,v.via)));
+    cont.appendChild(vg);
+  });
+}
+
+function buildCard(c,ci,via){
+  const wrap = document.createElement('div');
+  const st = statoEd(c);
+  const [lbl,bcls] = labelStato(st);
+  const tot = c.vis+c.ass+c.non+c.rich;
+  const pctTot = c.interni?Math.round(tot/c.interni*100):0;
+  const scSub = c.scale&&c.scale.length?c.scale.join(', '):'';
+  const wV = c.interni?Math.round(c.vis/c.interni*100):0;
+  const wA = c.interni?Math.round(c.ass/c.interni*100):0;
+  const wN = c.interni?Math.round(c.non/c.interni*100):0;
+  const wR = c.interni?Math.round(c.rich/c.interni*100):0;
+  const richHTML = c.richList&&c.richList.length?`<div class="rich-list">${c.richList.map((r,ri)=>`<div class="rich-item"><div><div class="rich-nome">${r.nome||'—'}</div><div class="rich-tel">${r.tel||'No tel.'}${r.note?' · '+r.note:''}</div></div><button class="rich-del" onclick="removeRich('${c.civico}',${ri},event)">✕</button></div>`).join('')}</div>`:'';
+  wrap.className = 'edificio-card '+st;
+  wrap.id = 'ed-'+c.civico;
+  wrap.innerHTML = `
+    <div class="ed-header" onclick="togglePanel('${c.civico}')">
+      <div class="ed-num" style="background:${turnoSel.bg};color:${turnoSel.col}">${ci+1}</div>
+      <div class="ed-info">
+        <div class="ed-civico">Civ. ${c.civico}</div>
+        <div class="ed-sub">${c.interni} int.${scSub?' · '+scSub:''} · ${tot}/${c.interni} contabilizzati</div>
+      </div>
+      <span class="ed-badge ${bcls}" id="badge-${c.civico}">${lbl}</span>
+    </div>
+    <div class="ed-panel" id="panel-${c.civico}">
+      <div class="ed-prog" id="progbar-${c.civico}">
+        <div class="ed-prog-seg" style="flex:${wV};background:#4a7c59"></div>
+        <div class="ed-prog-seg" style="flex:${wA};background:#e0a020"></div>
+        <div class="ed-prog-seg" style="flex:${wR};background:#e91e63"></div>
+        <div class="ed-prog-seg" style="flex:${wN};background:#bbb"></div>
+        <div class="ed-prog-seg" style="flex:${Math.max(0,100-wV-wA-wR-wN)};background:#eee"></div>
+      </div>
+      <div class="ed-totale">
+        <span>Contabilizzati: <strong id="tot-${c.civico}">${tot}</strong> / ${c.interni}</span>
+        <span style="font-size:11px;font-weight:600;color:${st==='completo'?'#2e7d32':st==='parziale'?'#f57f17':'#aaa'}" id="pct-${c.civico}">${pctTot}%</span>
+      </div>
+      <div class="contatori-grid">
+        <div class="contatore cont-vis"><div class="cont-label">✅ Visitati</div><div class="cont-ctrl"><button class="cont-btn" onclick="delta('${c.civico}','vis',-1)">−</button><div class="cont-val" id="vis-${c.civico}">${c.vis}</div><button class="cont-btn" onclick="delta('${c.civico}','vis',+1)">+</button></div></div>
+        <div class="contatore cont-ass"><div class="cont-label">🔔 Assenti</div><div class="cont-ctrl"><button class="cont-btn" onclick="delta('${c.civico}','ass',-1)">−</button><div class="cont-val" id="ass-${c.civico}">${c.ass}</div><button class="cont-btn" onclick="delta('${c.civico}','ass',+1)">+</button></div></div>
+        <div class="contatore cont-rich"><div class="cont-label">📞 Da richiamare</div><div class="cont-ctrl"><button class="cont-btn" onclick="delta('${c.civico}','rich',-1)">−</button><div class="cont-val" id="rich-${c.civico}">${c.rich}</div><button class="cont-btn" onclick="delta('${c.civico}','rich',+1)">+</button></div></div>
+        <div class="contatore cont-non"><div class="cont-label">⛔ Non interessati</div><div class="cont-ctrl"><button class="cont-btn" onclick="delta('${c.civico}','non',-1)">−</button><div class="cont-val" id="non-${c.civico}">${c.non}</div><button class="cont-btn" onclick="delta('${c.civico}','non',+1)">+</button></div></div>
+      </div>
+      <div id="richlist-${c.civico}">${richHTML}</div>
+      <textarea class="note-area" rows="2" placeholder="Note sull'edificio..." oninput="saveNote('${c.civico}',this.value)">${c.note}</textarea>
+      <button class="seg-btn" onclick="openSeg('${c.civico}')">⚑ Segnala incongruenza</button>
+      <button class="salva-btn" style="background:${turnoSel.col}" onclick="salva('${c.civico}')">Salva e chiudi</button>
+    </div>`;
+  return wrap;
+}
+
+function togglePanel(civ){document.getElementById('panel-'+civ).classList.toggle('open');}
+function findC(civ){for(const v of turnoSel.vie) for(const c of v.civici) if(c.civico===civ) return {c,via:v.via};return null;}
+
+function delta(civ,campo,d){
+  const res=findC(civ);if(!res)return;
+  const c=res.c;
+  const tot=c.vis+c.ass+c.non+c.rich;
+  if(d>0&&tot>=c.interni){showToast('⚠️ Tutti gli interni già contabilizzati');return;}
+  if(d<0&&c[campo]<=0)return;
+  if(campo==='rich'&&d>0){
+    richPending={civ,via:res.via};
+    document.getElementById('rich-sub').textContent=res.via+' · Civico '+civ;
+    document.getElementById('rich-nome').value='';
+    document.getElementById('rich-tel').value='';
+    document.getElementById('rich-note').value='';
+    document.getElementById('modal-rich').classList.add('open');
+    return;
+  }
+  c[campo]=Math.max(0,c[campo]+d);
+  aggiornaCard(civ,c);aggiornaProgress();aggiornaMarker(civ);
+}
+
+function annullaRich(){document.getElementById('modal-rich').classList.remove('open');}
+function confermaRich(){
+  const res=findC(richPending.civ);if(!res)return;
+  const c=res.c;
+  c.rich+=1;
+  c.richList.push({nome:document.getElementById('rich-nome').value.trim(),tel:document.getElementById('rich-tel').value.trim(),note:document.getElementById('rich-note').value.trim()});
+  document.getElementById('modal-rich').classList.remove('open');
+  aggiornaCard(richPending.civ,c);aggiornaProgress();aggiornaMarker(richPending.civ);
+  showToast('📞 Da richiamare aggiunto');
+}
+function removeRich(civ,idx,e){
+  e.stopPropagation();
+  const res=findC(civ);if(!res)return;
+  const c=res.c;
+  c.richList.splice(idx,1);c.rich=Math.max(0,c.rich-1);
+  aggiornaCard(civ,c);aggiornaProgress();aggiornaMarker(civ);
+}
+
+function aggiornaCard(civ,c){
+  const tot=c.vis+c.ass+c.non+c.rich;
+  const st=statoEd(c);
+  const [lbl,bcls]=labelStato(st);
+  const pct=c.interni?Math.round(tot/c.interni*100):0;
+  ['vis','ass','non','rich'].forEach(k=>{const el=document.getElementById(k+'-'+civ);if(el)el.textContent=c[k];});
+  const totEl=document.getElementById('tot-'+civ);if(totEl)totEl.textContent=tot;
+  const pctEl=document.getElementById('pct-'+civ);if(pctEl){pctEl.textContent=pct+'%';pctEl.style.color=st==='completo'?'#2e7d32':st==='parziale'?'#f57f17':'#aaa';}
+  const badge=document.getElementById('badge-'+civ);if(badge){badge.textContent=lbl;badge.className='ed-badge '+bcls;}
+  const card=document.getElementById('ed-'+civ);if(card)card.className='edificio-card '+st;
+  const rl=document.getElementById('richlist-'+civ);
+  if(rl)rl.innerHTML=c.richList&&c.richList.length?`<div class="rich-list">${c.richList.map((r,ri)=>`<div class="rich-item"><div><div class="rich-nome">${r.nome||'—'}</div><div class="rich-tel">${r.tel||'No tel.'}${r.note?' · '+r.note:''}</div></div><button class="rich-del" onclick="removeRich('${civ}',${ri},event)">✕</button></div>`).join('')}</div>`:'';
+  const pb=document.getElementById('progbar-'+civ);
+  if(pb){const wV=c.interni?Math.round(c.vis/c.interni*100):0,wA=c.interni?Math.round(c.ass/c.interni*100):0,wR=c.interni?Math.round(c.rich/c.interni*100):0,wN=c.interni?Math.round(c.non/c.interni*100):0;pb.children[0].style.flex=wV;pb.children[1].style.flex=wA;pb.children[2].style.flex=wR;pb.children[3].style.flex=wN;pb.children[4].style.flex=Math.max(0,100-wV-wA-wR-wN);}
+  if(st==='completo')showToast('✅ Edificio completato!');
+}
+
+function saveNote(civ,val){const res=findC(civ);if(res)res.c.note=val;}
+function salva(civ){document.getElementById('panel-'+civ).classList.remove('open');renderAssenti();showToast('💾 Salvato');}
+
+function aggiornaProgress(){
+  if(!turnoSel)return;
+  const totInt=turnoSel.vie.reduce((s,v)=>s+v.civici.reduce((a,c)=>a+c.interni,0),0);
+  const totVis=turnoSel.vie.reduce((s,v)=>s+v.civici.reduce((a,c)=>a+c.vis,0),0);
+  const pct=totInt?Math.round(totVis/totInt*100):0;
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=totVis+' visitati su '+totInt;
+  document.getElementById('prog-pct').textContent=pct+'%';
+}
+
+function renderAssenti(){
+  const cont=document.getElementById('tab-assenti');cont.innerHTML='';
+  const lista=[];
+  turnoSel.vie.forEach(v=>v.civici.forEach(c=>{if(c.ass>0||c.rich>0)lista.push({...c,via:v.via});}));
+  if(!lista.length){cont.innerHTML='<div style="text-align:center;padding:2rem;color:#aaa;font-size:14px">Nessun assente o da richiamare.</div>';return;}
+  lista.forEach(c=>{
+    const d=document.createElement('div');d.className='assenti-card';
+    const richDetails=c.richList&&c.richList.map(r=>`<div class="rich-detail">📞 ${r.nome||'—'} · ${r.tel||'no tel.'}${r.note?' · '+r.note:''}</div>`).join('');
+    d.innerHTML=`<div style="font-size:13px;font-weight:600;color:#1a1a1a">${c.via} · Civ. ${c.civico}</div><div class="mini-badges">${c.ass>0?`<span class="mini-badge mb-ass">🔔 ${c.ass} assenti</span>`:''} ${c.rich>0?`<span class="mini-badge mb-rich">📞 ${c.rich} da richiamare</span>`:''}</div>${richDetails||''}${c.note?`<div style="font-size:12px;color:#888;margin-top:4px;font-style:italic">"${c.note}"</div>`:''}`;
+    cont.appendChild(d);
+  });
+}
+
+function switchTab(id,el){
+  ['percorso','assenti','note'].forEach(t=>{const s=document.getElementById('tab-'+t);s.style.display=t===id?'flex':'none';if(t===id)s.style.flexDirection='column';});
+  document.querySelectorAll('.tab3').forEach(b=>b.classList.remove('active'));
+  const idx=['percorso','assenti','note'].indexOf(id);
+  if(el)el.classList.add('active');
+  else document.querySelectorAll('.tab3')[idx]?.classList.add('active');
+  if(id==='assenti')renderAssenti();
+}
+
+// ========== MAPPA ==========
+function apriMappa(){
+  document.getElementById('s-mappa').style.display='flex';
+  document.getElementById('s-mappa').classList.add('active');
+  document.getElementById('map-title').textContent=turnoSel.nome;
+  if(!mapInitialized){caricaGoogleMaps();}
+  else{aggiornaTuttiMarker();}
+}
+function chiudiMappa(){
+  document.getElementById('s-mappa').style.display='none';
+  document.getElementById('s-mappa').classList.remove('active');
+}
+function caricaGoogleMaps(){
+  if(document.getElementById('gmaps-script'))return;
+  window._mapCallback=initMap;
+  const script=document.createElement('script');
+  script.id='gmaps-script';
+  script.src=`https://maps.googleapis.com/maps/api/js?key=${API_KEY}&callback=_mapCallback&language=it`;
+  script.async=true;
+  document.head.appendChild(script);
+}
+function initMap(){
+  mapInitialized=true;
+  gmap=new google.maps.Map(document.getElementById('gmap'),{
+    center:{lat:42.005,lng:12.523},zoom:15,
+    mapTypeControl:false,streetViewControl:false,fullscreenControl:false,
+    styles:[{featureType:'poi',elementType:'labels',stylers:[{visibility:'off'}]}]
+  });
+  aggiornaTuttiMarker();
+}
+function coloreMarker(st){return {'da-vis':'#1565c0','completo':'#4a7c59','parziale':'#e0a020'}[st]||'#888';}
+function aggiornaTuttiMarker(){
+  if(!gmap||!turnoSel)return;
+  gmarkers.forEach(m=>m.setMap(null));gmarkers=[];
+  const bounds=new google.maps.LatLngBounds();
+  const mapF={'tutti':'tutti','da_vis':'da-vis','vis':'completo','par':'parziale'};
+  const filtroEff=mapF[filtroCorrente]||'tutti';
+  turnoSel.vie.forEach(v=>{
+    v.civici.forEach(c=>{
+      if(!c.lat||!c.lng)return;
+      const st=statoEd(c);
+      if(filtroEff!=='tutti'&&filtroEff!==st)return;
+      const tot=c.vis+c.ass+c.non+c.rich;
+      const r=c.interni>=80?18:c.interni>=40?14:c.interni>=20?11:8;
+      const marker=new google.maps.Marker({
+        position:{lat:c.lat,lng:c.lng},map:gmap,
+        icon:{path:google.maps.SymbolPath.CIRCLE,scale:r,fillColor:coloreMarker(st),fillOpacity:.92,strokeColor:'white',strokeWeight:2},
+        title:`${v.via} ${c.civico}`,zIndex:st==='da-vis'?1:st==='parziale'?2:3
+      });
+      const sc=c.scale&&c.scale.length?`<br><small style="color:#888">${c.scale.join(', ')}</small>`:'';
+      const stati=['da-vis','parziale','completo'];
+      const stLbl=['Da visitare','In corso','Completo'];
+      const infoContent=`<div style="font-family:system-ui;min-width:160px;padding:4px">
+        <div style="font-size:12px;font-weight:700;color:${coloreMarker(st)};margin-bottom:2px">${stLbl[stati.indexOf(st)]||st}</div>
+        <div style="font-size:13px;font-weight:600">${v.via}</div>
+        <div style="font-size:12px;color:#666">Civico ${c.civico}${sc}</div>
+        <div style="margin-top:6px;padding-top:6px;border-top:1px solid #eee;font-size:12px">
+          ✅ ${c.vis} &nbsp; 🔔 ${c.ass} &nbsp; 📞 ${c.rich} &nbsp; ⛔ ${c.non}<br>
+          <span style="color:#888">${tot}/${c.interni} contabilizzati</span>
+        </div>
+        <button onclick="vaiACivico('${c.civico}')" style="margin-top:8px;width:100%;padding:7px;background:#1a3a2a;color:white;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Apri scheda visita →</button>
+      </div>`;
+      const iw=new google.maps.InfoWindow({content:infoContent});
+      marker.addListener('click',()=>{gmarkers.forEach(m=>m._iw&&m._iw.close());iw.open(gmap,marker);});
+      marker._iw=iw;marker._civ=c.civico;
+      gmarkers.push(marker);bounds.extend({lat:c.lat,lng:c.lng});
+    });
+  });
+  if(!bounds.isEmpty())gmap.fitBounds(bounds,{padding:40});
+}
+function aggiornaMarker(civ){
+  if(!gmap)return;
+  const res=findC(civ);if(!res)return;
+  const c=res.c,st=statoEd(c);
+  const marker=gmarkers.find(m=>m._civ===civ);
+  if(marker)marker.setIcon({path:google.maps.SymbolPath.CIRCLE,scale:c.interni>=80?18:c.interni>=40?14:c.interni>=20?11:8,fillColor:coloreMarker(st),fillOpacity:.92,strokeColor:'white',strokeWeight:2});
+}
+function vaiACivico(civ){
+  gmarkers.forEach(m=>m._iw&&m._iw.close());chiudiMappa();
+  switchTab('percorso',null);
+  setTimeout(()=>{
+    const el=document.getElementById('ed-'+civ);
+    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('panel-'+civ).classList.add('open');el.style.boxShadow='0 0 0 3px '+turnoSel.col;setTimeout(()=>el.style.boxShadow='',1500);}
+  },200);
+}
+function filtraStato(f){
+  filtroCorrente=f;
+  ['tutti','da_vis','vis','par'].forEach(k=>{
+    const el=document.getElementById('fil-'+k)||document.getElementById('fil-da');
+    if(document.getElementById('fil-'+k)) document.getElementById('fil-'+k).style.opacity=k===f?'1':'0.4';
+  });
+  document.getElementById('fil-tutti').style.opacity=f==='tutti'?'1':'0.4';
+  aggiornaTuttiMarker();
+}
+
+// ========== SEGNALAZIONI CAMPO ==========
+function openSeg(civ){segCiv=civ;tipoSegSel='';document.getElementById('seg-testo').value='';document.querySelectorAll('.seg-tipo-btn').forEach(b=>b.classList.remove('sel'));document.getElementById('seg-lbl').textContent=civ?'Edificio civ. '+civ:'Segnalazione generale';document.getElementById('modal-seg').classList.add('open');}
+function closeSeg(){document.getElementById('modal-seg').classList.remove('open');}
+function selTipo(el,t){tipoSegSel=t;document.querySelectorAll('.seg-tipo-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+function inviaSeg(){
+  if(!tipoSegSel){showToast('⚠️ Seleziona un tipo');return;}
+  segnalazioniBO.push({tipo:tipoSegSel,testo:document.getElementById('seg-testo').value.trim(),civico:segCiv,sacerdote:turnoSel?.nome||'—',ts:new Date().toLocaleString('it-IT'),letta:false});
+  closeSeg();showToast('✅ Segnalazione inviata');
+}
+
+// ========== BACK OFFICE ==========
+function initBO(){
+  // Inizializza campagna con tutte le vie dal CSV
+  const vieUniche = [...new Set(CSV_DATA.map(r=>r.via))].sort();
+  vieUniche.forEach(via=>{
+    if(!campagna.vie[via]){
+      campagna.vie[via] = {attiva:true, civici:[]};
+    }
+    // Raggruppa civici per via+civico, raccogliendo le scale
+    const byCivico = {};
+    CSV_DATA.filter(r=>r.via===via).forEach(r=>{
+      const key = r.civico;
+      if(!byCivico[key]) byCivico[key]={civico:r.civico,lat:r.lat,lng:r.lng,interni:0,scale:[],attivo:true};
+      byCivico[key].interni += r.interni;
+      if(r.scala) byCivico[key].scale.push(r.scala);
+    });
+    campagna.vie[via].civici = Object.values(byCivico);
+  });
+  boTab('panoramica',document.querySelector('.bo-tab'));
+}
+
+function boTab(tab,el){
+  document.querySelectorAll('.bo-tab').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const cont = document.getElementById('bo-content');
+  if(tab==='panoramica') renderBOPanoramica(cont);
+  else if(tab==='campagna') renderBOCampagna(cont);
+  else if(tab==='turni') renderBOTurni(cont);
+  else if(tab==='segnalazioni') renderBOSegnalazioni(cont);
+}
+
+function renderBOPanoramica(cont){
+  const vieAttive = Object.entries(campagna.vie).filter(([,v])=>v.attiva);
+  const totVie = vieAttive.length;
+  const totEdifici = vieAttive.reduce((s,[,v])=>s+v.civici.filter(c=>c.attivo!==false).length,0);
+  const totInterni = vieAttive.reduce((s,[,v])=>s+v.civici.filter(c=>c.attivo!==false).reduce((a,c)=>a+c.interni,0),0);
+  const turniAttivi = turniBO.length;
+  const segNew = segnalazioniBO.filter(s=>!s.letta).length;
+
+  cont.innerHTML = `
+    <div class="bo-card">
+      <h3>📊 Riepilogo campagna</h3>
+      <div class="bo-stat-row">
+        <div class="bo-stat"><div class="bo-stat-n">${totVie}</div><div class="bo-stat-l">Vie attive</div></div>
+        <div class="bo-stat"><div class="bo-stat-n">${totEdifici}</div><div class="bo-stat-l">Edifici</div></div>
+        <div class="bo-stat"><div class="bo-stat-n">${totInterni}</div><div class="bo-stat-l">Interni totali</div></div>
+      </div>
+      <div class="bo-stat-row">
+        <div class="bo-stat"><div class="bo-stat-n">${turniAttivi}</div><div class="bo-stat-l">Turni creati</div></div>
+        <div class="bo-stat"><div class="bo-stat-n" style="color:${segNew>0?'#e0a020':'#888'}">${segNew}</div><div class="bo-stat-l">Segnalazioni nuove</div></div>
+        <div class="bo-stat"><div class="bo-stat-n">—</div><div class="bo-stat-l">% completato</div></div>
+      </div>
+    </div>
+    ${turniBO.length?`<div class="bo-card"><h3>📋 Turni attivi</h3>${turniBO.map(t=>`
+      <div style="background:#f9f9f9;border-radius:8px;padding:10px 12px;margin-bottom:8px">
+        <div style="font-size:13px;font-weight:700;color:#1a3a2a;margin-bottom:6px">${t.data}</div>
+        ${t.sacerdoti.map((s,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <div style="width:10px;height:10px;border-radius:50%;background:${COLS[i%COLS.length]};flex-shrink:0"></div>
+          <span style="font-size:12px;font-weight:600">${s.nome}</span>
+          <span style="font-size:11px;color:#888">· ${s.totInterni} interni · ${s.totEdifici} edifici</span>
+        </div>`).join('')}
+      </div>`).join('')}</div>`:'<div class="bo-card" style="text-align:center;color:#aaa;padding:2rem"><p>Nessun turno creato ancora.</p><br><button class="btn-primary" style="width:auto;padding:10px 20px" onclick="document.querySelectorAll(\'.bo-tab\')[2].click()">Crea il primo turno →</button></div>'}
+    ${segnalazioniBO.length?`<div class="bo-card"><h3>⚑ Ultime segnalazioni</h3>${segnalazioniBO.slice(-3).reverse().map(s=>`<div class="seg-card${s.letta?'':' nuovo'}"><div class="seg-type">${s.tipo}</div><div class="seg-loc">${s.civico?'Civ. '+s.civico:'Generale'} — ${s.sacerdote}</div><div class="seg-txt">${s.testo||'(nessun testo)'}</div><div style="font-size:10px;color:#aaa;margin-top:4px">${s.ts}</div></div>`).join('')}</div>`:''}
+  `;
+}
+
+function renderBOCampagna(cont){
+  const vieEntries = Object.entries(campagna.vie).sort(([a],[b])=>a.localeCompare(b));
+  cont.innerHTML = `
+    <div class="bo-card">
+      <h3>⚙️ Selezione vie della campagna</h3>
+      <p style="font-size:12px;color:#888;margin-bottom:12px">Attiva le vie da includere nelle benedizioni. Puoi raffinare edificio per edificio espandendo la via.</p>
+      <div class="via-toggle-grid" id="via-grid"></div>
+    </div>
+  `;
+  const grid = document.getElementById('via-grid');
+  vieEntries.forEach(([via,vd])=>{
+    const civiciAttivi = vd.civici.filter(c=>c.attivo!==false);
+    const totInt = civiciAttivi.reduce((s,c)=>s+c.interni,0);
+    const row = document.createElement('div');
+    row.className='via-row';
+    row.innerHTML=`
+      <div class="via-row-header">
+        <span class="via-row-label">${via}</span>
+        <span class="via-row-count">${civiciAttivi.length} ed. · ${totInt} int.</span>
+        <button class="via-toggle ${vd.attiva?'on':'off'}" onclick="toggleVia('${via}',this)"></button>
+      </div>
+    `;
+    grid.appendChild(row);
+  });
+}
+
+function toggleVia(via,btn){
+  campagna.vie[via].attiva = !campagna.vie[via].attiva;
+  btn.className='via-toggle '+(campagna.vie[via].attiva?'on':'off');
+  showToast(campagna.vie[via].attiva?'✅ Via attivata':'Via disattivata');
+}
+
+function renderBOTurni(cont){
+  cont.innerHTML=`
+    <div class="bo-card">
+      <h3>📋 Gestione turni</h3>
+      <button class="btn-primary" onclick="document.getElementById('modal-bo-turno').classList.add('open')">+ Nuovo turno</button>
+    </div>
+    <div id="turni-list"></div>
+  `;
+  // Setta data default
+  const inp=document.getElementById('bo-data');
+  if(inp&&!inp.value){const d=new Date();inp.value=d.toISOString().split('T')[0];}
+  renderTurniList();
+}
+
+function renderTurniList(){
+  const cont=document.getElementById('turni-list');
+  if(!cont)return;
+  if(!turniBO.length){cont.innerHTML='<div style="text-align:center;color:#aaa;padding:1rem;font-size:14px">Nessun turno creato.</div>';return;}
+  cont.innerHTML=turniBO.map((t,ti)=>`
+    <div class="bo-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0">📅 ${t.data}</h3>
+        <button class="btn-secondary" onclick="eliminaTurno(${ti})" style="font-size:11px;padding:5px 10px;color:#c44b3a;border-color:#c44b3a">Elimina</button>
+      </div>
+      <div class="turno-preview">
+        ${t.sacerdoti.map((s,i)=>`
+          <div class="tp-sacerdote" style="border-color:${COLS[i%COLS.length]}">
+            <div class="tp-header" style="background:${BGSM[i%BGSM.length]}">
+              <div class="tp-dot" style="background:${COLS[i%COLS.length]}"></div>
+              <div class="tp-nome">${s.nome}</div>
+              <div class="tp-stats">${s.totInterni} int. · ${s.totEdifici} ed.</div>
+            </div>
+            <div class="tp-body">
+              ${s.vie.map(v=>`<div class="tp-item"><span>${v.via} n.${v.civico}${v.scala?' <span class="tp-via">'+v.scala+'</span>':''}</span><span class="tp-interni">${v.interni} int.</span></div>`).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function aggiungiSacerdoteRow(){
+  const cont=document.getElementById('bo-sacerdoti-rows');
+  const n=cont.querySelectorAll('.bo-sa-nome').length+1;
+  const row=document.createElement('div');row.className='tb-row';
+  row.innerHTML=`<span class="tb-label">Sacerdote ${n}</span><input class="tb-inp bo-sa-nome" placeholder="Nome...">`;
+  cont.appendChild(row);
+}
+
+function generaTurno(){
+  const data=document.getElementById('bo-data').value;
+  if(!data){showToast('⚠️ Seleziona una data');return;}
+  const nomi=[...document.querySelectorAll('.bo-sa-nome')].map(i=>i.value.trim()).filter(Boolean);
+  if(!nomi.length){showToast('⚠️ Inserisci almeno un sacerdote');return;}
+  const maxInt=parseInt(document.getElementById('bo-max-int').value)||0;
+
+  // Raccoglie tutti i blocchi (righe CSV, una per scala/palazzina) delle vie attive
+  const blocchi=[];
+  CSV_DATA.forEach(r=>{
+    if(!campagna.vie[r.via]?.attiva) return;
+    if(!r.lat||!r.lng||r.interni===0) return;
+    blocchi.push({...r, id: r.via+'_'+r.civico+'_'+r.scala});
+  });
+
+  // Ordina per lat,lng (geograicamente dal basso verso l'alto)
+  blocchi.sort((a,b)=>a.lat-b.lat||a.lng-b.lng);
+  const totInt=blocchi.reduce((s,b)=>s+b.interni,0);
+  const tgtPerSa=totInt/nomi.length;
+
+  // Distribuisce blocchi ai sacerdoti
+  const sacerdoti=nomi.map((nome,i)=>({nome,col:COLS[i%COLS.length],bg:BGSM[i%BGSM.length],emoji:EMOJIS[i%EMOJIS.length],vie:[],totInterni:0,totEdifici:0}));
+  let saIdx=0,acc=0;
+  blocchi.forEach(b=>{
+    if(saIdx<nomi.length-1&&acc+b.interni>tgtPerSa*(saIdx+0.85)){saIdx++;acc=0;}
+    const sa=sacerdoti[saIdx];
+    sa.totInterni+=b.interni;sa.totEdifici++;acc+=b.interni;
+    sa.vie.push({via:b.via,civico:b.civico,scala:b.scala,interni:b.interni,lat:b.lat,lng:b.lng});
+  });
+
+  const dataFmt=new Date(data).toLocaleDateString('it-IT',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const nuovoTurno={id:'bo'+Date.now(),data:dataFmt,sacerdoti:sacerdoti.map(sa=>({
+    ...sa,
+    vie:convertiInVieTurno(sa.vie)
+  }))};
+
+  turniBO.push(nuovoTurno);
+  document.getElementById('modal-bo-turno').classList.remove('open');
+  showToast('✅ Turno generato!');
+  renderTurniList();
+}
+
+function convertiInVieTurno(items){
+  // Raggruppa per via, poi per civico
+  const vieMap={};
+  items.forEach(item=>{
+    if(!vieMap[item.via]) vieMap[item.via]={via:item.via,civici:{}};
+    const key=item.civico;
+    if(!vieMap[item.via].civici[key]) vieMap[item.via].civici[key]={civico:item.civico,lat:item.lat,lng:item.lng,interni:0,scale:[],vis:0,ass:0,non:0,rich:0,richList:[],note:''};
+    vieMap[item.via].civici[key].interni+=item.interni;
+    if(item.scala) vieMap[item.via].civici[key].scale.push(item.scala);
+  });
+  return Object.values(vieMap).map(v=>({via:v.via,civici:Object.values(v.civici)}));
+}
+
+function eliminaTurno(idx){turniBO.splice(idx,1);renderTurniList();showToast('Turno eliminato');}
+
+function renderBOSegnalazioni(cont){
+  segnalazioniBO.forEach(s=>s.letta=true);
+  cont.innerHTML=`
+    <div class="bo-card">
+      <h3>⚑ Segnalazioni dal campo</h3>
+      ${!segnalazioniBO.length?'<div style="text-align:center;color:#aaa;padding:1rem">Nessuna segnalazione ricevuta.</div>':
+        segnalazioniBO.slice().reverse().map((s,i)=>`
+          <div class="seg-card">
+            <div class="seg-type">${s.tipo}</div>
+            <div class="seg-loc">${s.civico?'Civico '+s.civico:'Generale'} — ${s.sacerdote}</div>
+            <div class="seg-txt">${s.testo||'(nessun testo)'}</div>
+            <div style="font-size:10px;color:#aaa;margin-top:4px">${s.ts}</div>
+            <div class="seg-actions">
+              <button class="seg-btn-ok" onclick="this.textContent='✅ Gestita';this.disabled=true">✓ Gestita</button>
+              <button class="seg-btn-no" onclick="this.closest('.seg-card').remove()">Ignora</button>
+            </div>
+          </div>
+        `).join('')}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
